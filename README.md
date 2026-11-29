@@ -20,14 +20,15 @@ Native Swift and Kotlin libraries for real-time voice conversations with **OpenA
 
 ## 📦 Installation
 
-The examples below track `main`. For releases, select a published version tag in SwiftPM and use the same tag in JitPack.
+The examples below use **1.1.0**. Use the `main` branch in SwiftPM or
+`main-SNAPSHOT` in JitPack only for development snapshots.
 
 ### 🍎 Swift Package Manager
 
 In Xcode, add `https://github.com/shogo4405/KaiwaKit` as a package dependency, or use:
 
 ```swift
-.package(url: "https://github.com/shogo4405/KaiwaKit", branch: "main")
+.package(url: "https://github.com/shogo4405/KaiwaKit", from: "1.1.0")
 ```
 
 Add the `KaiwaKit` product to your target. Requires Swift 6 and iOS 15+ or macOS 12+; see [Package.swift](Package.swift) for all supported platforms.
@@ -43,7 +44,7 @@ maven { url = uri("https://jitpack.io") }
 Then add the library to your app:
 
 ```kotlin
-implementation("com.github.shogo4405:KaiwaKit:main-SNAPSHOT")
+implementation("com.github.shogo4405:KaiwaKit:1.1.0")
 ```
 
 Requires Android 10 / API 29+. Android and Apple are separate native SDKs; KMP/CMP is not required.
@@ -53,7 +54,9 @@ Requires Android 10 / API 29+. Android and Apple are separate native SDKs; KMP/C
 - [Swift · DocC](https://shogo4405.github.io/KaiwaKit/swift/documentation/kaiwakit/)
 - [Android · Dokka](https://shogo4405.github.io/KaiwaKit/android/)
 
-API references are generated and published when a tag is pushed. The site becomes available after the first successful tag build. See [documentation generation](docs/README.md) for local builds and manual previews.
+API references are generated and published when a tag is pushed. See
+[documentation generation](docs/README.md) for local builds and manual previews,
+and the [changelog](CHANGELOG.md) for release and migration notes.
 
 ## 🖼️ Examples
 

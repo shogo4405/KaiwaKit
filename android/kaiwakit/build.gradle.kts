@@ -29,7 +29,7 @@ afterEvaluate {
         from(components["release"])
         groupId = "com.github.shogo4405.KaiwaKit"
         artifactId = "kaiwakit"
-        version = providers.gradleProperty("kaiwaKitVersion").orElse("0.1.0-SNAPSHOT").get()
+        version = providers.gradleProperty("kaiwaKitVersion").orElse("1.1.0").get()
     }
 }
 
