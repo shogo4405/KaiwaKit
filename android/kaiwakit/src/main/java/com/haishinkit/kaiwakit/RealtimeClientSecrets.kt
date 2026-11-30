@@ -16,7 +16,7 @@ object RealtimeClientSecrets {
     private const val ENDPOINT = "https://api.openai.com/v1/realtime/client_secrets"
 
     /**
-     * Exchanges a manually entered API key for a short-lived `gpt-realtime` audio credential.
+     * Exchanges a manually entered API key for a short-lived `gpt-realtime-2.1` audio credential.
      * Nothing is stored. Call for each connection; cancellation disconnects the HTTP request.
      */
     suspend fun create(apiKey: String): String = create(apiKey, URL(ENDPOINT).openConnection() as HttpURLConnection)
@@ -35,7 +35,7 @@ object RealtimeClientSecrets {
                 }
                 putJsonObject("session") {
                     put("type", "realtime")
-                    put("model", "gpt-realtime")
+                    put("model", "gpt-realtime-2.1")
                     put("instructions", "You are a friendly assistant.")
                     put("output_modalities", JsonArray(listOf(JsonPrimitive("audio"))))
                 }

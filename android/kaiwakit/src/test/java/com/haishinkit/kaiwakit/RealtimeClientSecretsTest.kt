@@ -27,7 +27,7 @@ class RealtimeClientSecretsTest {
             val request = Json.parseToJsonElement(connection.output.toString("UTF-8")).jsonObject
             val session = request.getValue("session").jsonObject
             assertEquals("realtime", session.getValue("type").jsonPrimitive.content)
-            assertEquals("gpt-realtime", session.getValue("model").jsonPrimitive.content)
+            assertEquals("gpt-realtime-2.1", session.getValue("model").jsonPrimitive.content)
             assertEquals(listOf("audio"), session.getValue("output_modalities").jsonArray.map { it.jsonPrimitive.content })
             val expires = request.getValue("expires_after").jsonObject
             assertEquals("created_at", expires.getValue("anchor").jsonPrimitive.content)
