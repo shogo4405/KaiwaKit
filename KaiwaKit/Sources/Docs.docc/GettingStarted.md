@@ -24,7 +24,8 @@ and audio routing belong to the host app, not the library.
 For OpenAI, create a ``RealtimeSessionConfiguration`` with a fresh client secret
 issued by your authenticated backend. The backend obtains it through OpenAI's
 `POST /v1/realtime/client_secrets` endpoint. The SDK can also exchange a supplied
-API key for a short-lived secret for local development.
+API key for a short-lived secret configured for `gpt-realtime-2.1` with audio
+output. Backend-issued client secrets retain the model selected by the backend.
 
 For Gemini, use ``GeminiSessionConfiguration`` with a Gemini API key for local
 builds, or an ephemeral token issued by your backend for distributed apps. Select

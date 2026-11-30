@@ -6,14 +6,14 @@ import Testing
 
 @Suite struct RealtimeClientSecretsTests {
     @Test func clientSecretsRequest() throws {
-        let request = RealtimeClientSecrets.Request(expiresAfter: .init(anchor: "created_at", seconds: 360), session: .init(type: "foo", model: "bar"))
+        let request = RealtimeClientSecrets.manualAPIKeyRequest
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase
         let data = try encoder.encode(request)
         let object = try #require(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let session = try #require(object["session"] as? [String: Any])
         #expect(session["output_modalities"] as? [String] == ["audio"])
-        #expect(session["model"] as? String == "bar")
+        #expect(session["model"] as? String == "gpt-realtime-2.1")
         #expect(object["expires_after"] != nil)
     }
 
@@ -26,7 +26,7 @@ import Testing
             "type": "realtime",
             "object": "realtime.session",
             "id": "sess_C9CiUVUzUzYIssh3ELY1d",
-            "model": "gpt-realtime",
+            "model": "gpt-realtime-2.1",
             "output_modalities": [
               "audio"
             ],

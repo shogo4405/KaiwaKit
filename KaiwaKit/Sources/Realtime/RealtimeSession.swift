@@ -124,7 +124,7 @@ public actor RealtimeSession: StreamSession {
     ///
     /// A nonempty client secret takes precedence over the API key. When using
     /// an API key, the session first requests a short-lived secret configured
-    /// for `gpt-realtime` with audio output. Backend-issued secrets retain the
+    /// for `gpt-realtime-2.1` with audio output. Backend-issued secrets retain the
     /// settings chosen by the backend.
     ///
     /// Returns after the SDP answer has been applied, before ICE/DTLS necessarily
@@ -204,15 +204,11 @@ public actor RealtimeSession: StreamSession {
         guard let apiKey = RealtimeHTTP.credential(apiKey), let endpoint = URL(string: RealtimeClientSecrets.endpoint) else {
             throw RealtimeError.missingCredential
         }
-        let clientSecrets = RealtimeClientSecrets.Request(
-            expiresAfter: .init(anchor: "created_at", seconds: 600),
-            session: .init(type: "realtime", model: "gpt-realtime")
-        )
         var request = URLRequest(url: endpoint)
         request.httpMethod = "POST"
         request.addValue("Bearer \(apiKey)", forHTTPHeaderField: "Authorization")
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try jsonEncoder.encode(clientSecrets)
+        request.httpBody = try jsonEncoder.encode(RealtimeClientSecrets.manualAPIKeyRequest)
         let (data, response) = try await URLSession.shared.data(for: request)
         try RealtimeHTTP.validate(response)
         let result = try JSONDecoder().decode(RealtimeClientSecrets.Response.self, from: data)
