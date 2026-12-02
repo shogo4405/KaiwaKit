@@ -28,7 +28,9 @@ import java.io.IOException
 /**
  * A single OpenAI Realtime voice call. Create a new instance (and fetch a new secret) per call.
  * The host owns microphone permission, audio routing and the capture mixer. Register [outgoing]
- * with the mixer. Incoming audio plays through [incoming] without a view. Stop/detach capture
+ * with a mixer configured for 48 kHz mono before registration. Custom capture wrappers must
+ * expose their actual PCM format through `PcmAudioSource.audioFormat` for conversion.
+ * Incoming audio plays through [incoming] without a view. Stop/detach capture
  * separately when closing. Start collecting [events] before connecting; events are not replayed.
  */
 class RealtimeSession internal constructor(

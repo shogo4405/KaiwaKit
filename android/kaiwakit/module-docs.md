@@ -49,8 +49,25 @@ credential; it does not store the key. HTTP failures expose a safe
 `RealtimeRequestException.statusCode` without the server response body.
 
 The host requests microphone permission and configures `AudioManager` for
-communication. Register `session.outgoing` with a HaishinKit `MediaMixer`, use a
-48 kHz capture source, and subscribe to `session.events` before `connect()`.
+communication. Configure the capture mixer for 48 kHz mono **before** registering
+`session.outgoing`:
+
+```kotlin
+val mixer = MediaMixer(context)
+mixer.audioMixerSettings = AudioMixerSettings(sampleRate = 48_000, channels = 1)
+mixer.registerOutput(session.outgoing)
+```
+
+HaishinKit.kt 0.21.2 defaults to a 48 kHz stereo mix and propagates that format to
+the outgoing stream at registration. The output format cannot be changed after
+capture starts or an output is registered. A plain `AudioSource` must already
+provide PCM in the mixer's output format. If a custom capture source or wrapper
+has a different input format, implement `PcmAudioSource` and expose its actual
+`audioFormat` (or forward the wrapped source's format) so the mixer can convert
+it correctly. `AudioRecordSource` already implements this interface.
+
+Use a 48 kHz capture source for mono voice and subscribe to `session.events`
+before `connect()`.
 Incoming audio plays through `session.incoming` without attaching a video view.
 `connect()` returns when the audio track, data channel, and media pipelines are
 ready. Begin capture after it returns.
