@@ -3,6 +3,7 @@ package com.haishinkit.kaiwakit.conversation
 import android.content.Context
 import com.haishinkit.kaiwakit.RealtimeSession
 import com.haishinkit.kaiwakit.RealtimeSessionConfiguration
+import com.haishinkit.media.AudioMixerSettings
 import com.haishinkit.media.MediaMixer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
@@ -41,7 +42,10 @@ class OpenAIConversationSession(
     private suspend fun execute(ready: () -> Unit): Unit =
         coroutineScope {
             val session = RealtimeSession(applicationContext, configuration)
-            val mixer = MediaMixer(applicationContext)
+            val mixer =
+                MediaMixer(applicationContext).apply {
+                    audioMixerSettings = AudioMixerSettings(sampleRate = 48_000, channels = 1)
+                }
             val source = ConversationMicrophone(applicationContext).apply { isMuted = !microphoneEnabled }
             microphone = source
             try {
