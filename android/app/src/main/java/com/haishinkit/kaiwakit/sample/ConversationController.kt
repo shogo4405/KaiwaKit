@@ -37,6 +37,10 @@ internal class ConversationController(private val context: Context) {
         private set
     var active by mutableStateOf(false)
         private set
+    var connected by mutableStateOf(false)
+        private set
+    var failed by mutableStateOf(false)
+        private set
     var transcript by mutableStateOf("")
         private set
     var muted by mutableStateOf(false)
@@ -53,6 +57,7 @@ internal class ConversationController(private val context: Context) {
     ) {
         if (call != null || credential.isBlank()) return
         active = true
+        failed = false
         muted = false
         transcript = ""
         status = "Connecting to ${provider.displayName}…"
@@ -104,12 +109,14 @@ internal class ConversationController(private val context: Context) {
                         }
                         launch { throw conversation.failure.filterNotNull().first() }
                         conversation.connect()
+                        connected = true
                         status = "Connected to ${provider.displayName}"
                         awaitCancellation()
                     }
                 } catch (_: CancellationException) {
                     status = "Stopped"
                 } catch (cause: RealtimeRequestException) {
+                    failed = true
                     status =
                         when (cause.statusCode) {
                             401 -> "OpenAI rejected this credential. Check it and try again."
@@ -118,8 +125,10 @@ internal class ConversationController(private val context: Context) {
                             else -> "OpenAI request failed (HTTP ${cause.statusCode})."
                         }
                 } catch (_: Exception) {
+                    failed = true
                     status = "${provider.displayName} connection failed. Check network, credential and model access."
                 } finally {
+                    connected = false
                     withContext(NonCancellable) {
                         try {
                             current?.close()
