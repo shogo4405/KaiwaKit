@@ -15,37 +15,16 @@ struct ContentView: View {
     var body: some View {
         Group {
             #if os(macOS)
-            VStack(alignment: .leading, spacing: 24) {
-                header
-                HStack(alignment: .top, spacing: 20) {
-                    ScrollView {
-                        connectionPanel
-                            .padding(4)
-                    }
-                    .frame(width: 330)
-                    VStack(spacing: 16) {
-                        sessionPanel
-                        ScrollView { transcript }
-                            .frame(maxHeight: .infinity)
-                            .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                    }
+            GeometryReader { geometry in
+                if geometry.size.width >= 760 {
+                    wideLayout
+                } else {
+                    compactLayout
                 }
             }
-            .padding(24)
-            .frame(minWidth: 760, minHeight: 580)
+            .frame(minWidth: 480, minHeight: 560)
             #else
-            ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    header
-                    connectionPanel
-                    sessionPanel
-                    transcript
-                        .background(.background, in: RoundedRectangle(cornerRadius: 18))
-                }
-                .frame(maxWidth: 560)
-                .padding(20)
-                .frame(maxWidth: .infinity)
-            }
+            compactLayout
             #endif
         }
         .background(accent.opacity(0.07).ignoresSafeArea())
@@ -56,12 +35,59 @@ struct ContentView: View {
         }
     }
 
+    #if os(macOS)
+    private var wideLayout: some View {
+        VStack(alignment: .leading, spacing: 24) {
+            header
+            HStack(alignment: .top, spacing: 20) {
+                ScrollView {
+                    connectionPanel
+                        .padding(4)
+                }
+                .frame(width: 330)
+                VStack(spacing: 16) {
+                    sessionPanel
+                    ScrollView { transcript }
+                        .frame(maxHeight: .infinity)
+                        .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                }
+            }
+        }
+        .padding(24)
+    }
+    #endif
+
+    private var compactLayout: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                connectionPanel
+                if !model.active { sessionPanel }
+                transcript
+                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
+            }
+            .frame(maxWidth: 560)
+            .padding(20)
+            .frame(maxWidth: .infinity)
+        }
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if model.active {
+                sessionPanel
+                    .frame(maxWidth: 560)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity)
+                    .background(.background)
+            }
+        }
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 6) {
             Label("KaiwaKit", systemImage: "waveform")
                 .font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("Talk with OpenAI or Gemini using your microphone.")
+            Text("Talk with OpenAI or Gemini. Responses use an AI-generated voice.")
                 .foregroundStyle(.secondary)
         }
     }

@@ -17,30 +17,30 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -78,6 +78,7 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    @Suppress("ktlint:standard:function-naming")
     @Composable
     private fun SampleScreen() {
         var provider by remember { mutableStateOf(ConversationProvider.OPENAI) }
@@ -110,7 +111,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.semantics { heading() },
                 )
                 Text(
-                    "Talk with OpenAI or Gemini using your microphone. Use headphones for this sample.",
+                    "Use headphones to talk with OpenAI or Gemini. Calls end when you leave this screen.",
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SamplePanel("Connection") {
@@ -235,16 +236,18 @@ class MainActivity : ComponentActivity() {
                 }
                 SamplePanel("Conversation") {
                     Text(
-                        text = when {
-                            permissionDenied -> "Microphone permission is required."
-                            conversation.connected && conversation.muted -> "Microphone muted"
-                            else -> conversation.status
-                        },
-                        color = if (permissionDenied || conversation.failed) {
-                            MaterialTheme.colorScheme.error
-                        } else {
-                            MaterialTheme.colorScheme.onSurface
-                        },
+                        text =
+                            when {
+                                permissionDenied -> "Microphone permission is required."
+                                conversation.connected && conversation.muted -> "Microphone muted"
+                                else -> conversation.status
+                            },
+                        color =
+                            if (permissionDenied || conversation.failed) {
+                                MaterialTheme.colorScheme.error
+                            } else {
+                                MaterialTheme.colorScheme.onSurface
+                            },
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -303,26 +306,32 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF006359),
-    onPrimary = Color.White,
-    surface = Color(0xFFEFF6F4),
-    surfaceContainer = Color.White,
-    onSurface = Color(0xFF172421),
-    onSurfaceVariant = Color(0xFF41534F),
-)
+private val LightColors =
+    lightColorScheme(
+        primary = Color(0xFF006359),
+        onPrimary = Color.White,
+        surface = Color(0xFFEFF6F4),
+        surfaceContainer = Color.White,
+        onSurface = Color(0xFF172421),
+        onSurfaceVariant = Color(0xFF41534F),
+    )
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF61DECC),
-    onPrimary = Color(0xFF003731),
-    surface = Color(0xFF101B19),
-    surfaceContainer = Color(0xFF1B2926),
-    onSurface = Color(0xFFE0EBE7),
-    onSurfaceVariant = Color(0xFFB7CBC5),
-)
+private val DarkColors =
+    darkColorScheme(
+        primary = Color(0xFF61DECC),
+        onPrimary = Color(0xFF003731),
+        surface = Color(0xFF101B19),
+        surfaceContainer = Color(0xFF1B2926),
+        onSurface = Color(0xFFE0EBE7),
+        onSurfaceVariant = Color(0xFFB7CBC5),
+    )
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
-private fun SamplePanel(title: String, content: @Composable () -> Unit) {
+private fun SamplePanel(
+    title: String,
+    content: @Composable () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
