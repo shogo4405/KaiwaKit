@@ -236,12 +236,7 @@ class MainActivity : ComponentActivity() {
                 }
                 SamplePanel("Conversation") {
                     Text(
-                        text =
-                            when {
-                                permissionDenied -> "Microphone permission is required."
-                                conversation.connected && conversation.muted -> "Microphone muted"
-                                else -> conversation.status
-                            },
+                        text = if (permissionDenied) "Microphone permission is required." else conversation.status,
                         color =
                             if (permissionDenied || conversation.failed) {
                                 MaterialTheme.colorScheme.error
@@ -250,6 +245,9 @@ class MainActivity : ComponentActivity() {
                             },
                         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     )
+                    if (conversation.active && conversation.muted) {
+                        Text("Microphone muted", modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -272,7 +270,6 @@ class MainActivity : ComponentActivity() {
                         ) { Text(if (conversation.active) "End conversation" else "Start conversation") }
                         if (conversation.active) {
                             OutlinedButton(
-                                enabled = conversation.connected,
                                 onClick = conversation::toggleMute,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             ) {

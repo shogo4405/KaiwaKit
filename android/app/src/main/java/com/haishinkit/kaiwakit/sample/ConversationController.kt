@@ -37,8 +37,6 @@ internal class ConversationController(private val context: Context) {
         private set
     var active by mutableStateOf(false)
         private set
-    var connected by mutableStateOf(false)
-        private set
     var failed by mutableStateOf(false)
         private set
     var transcript by mutableStateOf("")
@@ -109,7 +107,6 @@ internal class ConversationController(private val context: Context) {
                         }
                         launch { throw conversation.failure.filterNotNull().first() }
                         conversation.connect()
-                        connected = true
                         status = "Connected to ${provider.displayName}"
                         awaitCancellation()
                     }
@@ -128,7 +125,6 @@ internal class ConversationController(private val context: Context) {
                     failed = true
                     status = "${provider.displayName} connection failed. Check network, credential and model access."
                 } finally {
-                    connected = false
                     withContext(NonCancellable) {
                         try {
                             current?.close()
