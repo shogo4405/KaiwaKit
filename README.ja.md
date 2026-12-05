@@ -64,7 +64,7 @@ Android 10（API 29）以降が必要です。Android 版と Apple 版はそれ�
 
 Apple Silicon 版のアプリは [GitHub Releases](https://github.com/shogo4405/KaiwaKit/releases) からダウンロードできます。開発版は [macOS ビルド](https://github.com/shogo4405/KaiwaKit/actions/workflows/macos.yml) の **KaiwaKit-macOS-arm64** アーティファクトとして入手できます。
 
-どちらのサンプルでも、OpenAI または Gemini を選択し、認証情報の入力、マイクのミュート、文字起こしの確認ができます。
+歯車アイコンから API 設定を開き、OpenAI または Gemini を設定します。API キーは設定画面で接続を確認し、会話画面でサービスを選びます。短期認証情報は通話開始時に確認します。表示はシステム言語に合わせて日本語または英語に切り替わります。
 
 ![Gemini を選択した macOS サンプル](docs/images/macos-sample.png)
 

@@ -33,7 +33,7 @@ import kotlinx.coroutines.withContext
 
 /** Foreground-only sample. Switching services never reuses the previous service's credential. */
 internal class ConversationController(private val context: Context) {
-    var status by mutableStateOf("Ready")
+    var status by mutableStateOf(context.getString(R.string.ready))
         private set
     var active by mutableStateOf(false)
         private set
@@ -52,13 +52,15 @@ internal class ConversationController(private val context: Context) {
         credentialKind: CredentialKind,
         provider: ConversationProvider,
         model: String,
+        checkOnly: Boolean,
+        onChecked: (Boolean) -> Unit,
     ) {
         if (call != null || credential.isBlank()) return
         active = true
         failed = false
         muted = false
-        transcript = ""
-        status = "Connecting to ${provider.displayName}…"
+        if (!checkOnly) transcript = ""
+        status = context.getString(R.string.connecting_to, provider.displayName)
         call =
             scope.launch(start = CoroutineStart.LAZY) {
                 val manager = context.getSystemService(AudioManager::class.java)
@@ -96,34 +98,47 @@ internal class ConversationController(private val context: Context) {
                         }
                     current = conversation
                     session = conversation
-                    coroutineScope {
-                        launch {
-                            conversation.events.collect { event ->
-                                if (event is ConversationEvent.Transcript && event.isFinal) {
-                                    val role = if (event.speaker == Speaker.USER) "You" else provider.displayName
-                                    transcript = (transcript + "$role: ${event.text}\n\n").takeLast(32_000)
+                    if (checkOnly) {
+                        conversation.setMicrophoneEnabled(false)
+                        conversation.connect()
+                        onChecked(true)
+                    } else {
+                        coroutineScope {
+                            launch {
+                                conversation.events.collect { event ->
+                                    if (event is ConversationEvent.Transcript && event.isFinal) {
+                                        val role =
+                                            if (event.speaker == Speaker.USER) {
+                                                context.getString(R.string.you)
+                                            } else {
+                                                provider.displayName
+                                            }
+                                        transcript = (transcript + "$role: ${event.text}\n\n").takeLast(32_000)
+                                    }
                                 }
                             }
+                            launch { throw conversation.failure.filterNotNull().first() }
+                            conversation.connect()
+                            status = context.getString(R.string.connected_to, provider.displayName)
+                            awaitCancellation()
                         }
-                        launch { throw conversation.failure.filterNotNull().first() }
-                        conversation.connect()
-                        status = "Connected to ${provider.displayName}"
-                        awaitCancellation()
                     }
                 } catch (_: CancellationException) {
-                    status = "Stopped"
+                    status = context.getString(R.string.stopped)
                 } catch (cause: RealtimeRequestException) {
+                    if (checkOnly) onChecked(false)
                     failed = true
                     status =
                         when (cause.statusCode) {
-                            401 -> "OpenAI rejected this credential. Check it and try again."
-                            403 -> "This API account does not have access to Realtime."
-                            429 -> "OpenAI quota or rate limit reached. Check API billing or try again later."
-                            else -> "OpenAI request failed (HTTP ${cause.statusCode})."
+                            401 -> context.getString(R.string.rejected)
+                            403 -> context.getString(R.string.no_access)
+                            429 -> context.getString(R.string.rate_limit)
+                            else -> context.getString(R.string.http_failure, cause.statusCode)
                         }
                 } catch (_: Exception) {
+                    if (checkOnly) onChecked(false)
                     failed = true
-                    status = "${provider.displayName} connection failed. Check network, credential and model access."
+                    status = context.getString(R.string.provider_failure, provider.displayName)
                 } finally {
                     withContext(NonCancellable) {
                         try {
@@ -132,6 +147,7 @@ internal class ConversationController(private val context: Context) {
                             manager.mode = oldMode
                         }
                     }
+                    if (checkOnly) status = context.getString(R.string.ready)
                     session = null
                     muted = false
                     active = false

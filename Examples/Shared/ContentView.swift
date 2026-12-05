@@ -17,19 +17,16 @@ struct ContentView: View {
     private var panelShape: RoundedRectangle { RoundedRectangle(cornerRadius: 12) }
 
     var body: some View {
-        Group {
+        compactLayout
+        #if os(macOS)
+        .frame(minWidth: 480, minHeight: 560)
+        #endif
+        .sheet(isPresented: $model.showSettings) {
+            ScrollView { connectionPanel.padding(20) }
             #if os(macOS)
-            GeometryReader { geometry in
-                if geometry.size.width >= 760 {
-                    wideLayout
-                } else {
-                    compactLayout
-                }
-            }
-            .frame(minWidth: 480, minHeight: 560)
-            #else
-            compactLayout
+            .frame(width: 480, height: 520)
             #endif
+            .interactiveDismissDisabled(model.active)
         }
         .background(pageColor.ignoresSafeArea())
         .tint(accent)
@@ -39,34 +36,11 @@ struct ContentView: View {
         }
     }
 
-    #if os(macOS)
-    private var wideLayout: some View {
-        VStack(alignment: .leading, spacing: 24) {
-            header
-            HStack(alignment: .top, spacing: 20) {
-                ScrollView {
-                    connectionPanel
-                        .padding(4)
-                }
-                .frame(width: 330)
-                VStack(spacing: 16) {
-                    sessionPanel
-                    ScrollView { transcript }
-                        .frame(maxHeight: .infinity)
-                        .background(surface, in: panelShape)
-                        .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
-                }
-            }
-        }
-        .padding(24)
-    }
-    #endif
-
     private var compactLayout: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
-                connectionPanel
+                serviceTabs
                 if !model.active { sessionPanel }
                 transcript
                     .background(surface, in: panelShape)
@@ -99,54 +73,121 @@ struct ContentView: View {
                 Text("KaiwaKit")
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
+                Spacer()
+                Button {
+                    model.settingsProvider = model.provider
+                    model.showSettings = true
+                } label: {
+                    Image(systemName: "gearshape")
+                        .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("API settings")
+                .disabled(model.active)
             }
             Text("Talk with OpenAI or Gemini. Responses use an AI-generated voice.")
                 .foregroundStyle(secondaryText)
         }
     }
 
-    private var connectionPanel: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Connection")
-                .font(.title2.bold())
-                .accessibilityAddTraits(.isHeader)
-            Picker("Service", selection: $model.provider) {
-                ForEach(ConversationProvider.allCases) { provider in
-                    Text(provider.name).tag(provider)
+    private var serviceTabs: some View {
+        Group {
+            if model.availableProviders.isEmpty {
+                Button("Set up an AI service") { model.showSettings = true }
+                    .buttonStyle(.bordered)
+            } else {
+                Picker("AI service", selection: $model.provider) {
+                    ForEach(model.availableProviders) { provider in
+                        Text(provider.name).tag(provider)
+                    }
                 }
+                .pickerStyle(.segmented)
+                .disabled(model.active)
             }
-            .pickerStyle(.segmented)
-            if model.provider == .gemini {
-                TextField("Gemini Live model", text: $model.model)
+        }
+    }
+
+    private var connectionPanel: some View {
+        let provider = model.settingsProvider
+        let settings = model.settings[provider, default: .init()]
+        return VStack(alignment: .leading, spacing: 16) {
+            HStack {
+                Text("API settings").font(.title2.bold())
+                Spacer()
+                Button("Done") { model.showSettings = false }.disabled(model.active)
+            }
+            Group {
+                Picker("AI service", selection: $model.settingsProvider) {
+                    ForEach(ConversationProvider.allCases) { provider in
+                        Text(provider.name).tag(provider)
+                    }
+                }
+                .pickerStyle(.segmented)
+                if provider == .gemini {
+                    TextField("Gemini Live model", text: settingBinding(provider, \.model))
+                        .textFieldStyle(.roundedBorder)
+                        .autocorrectionDisabled()
+                }
+                Picker("Credential", selection: Binding(
+                    get: { model.settings[provider, default: .init()].kind },
+                    set: { kind in model.update(provider) { $0.kind = kind; $0.credential = "" } }
+                )) {
+                    ForEach(ContentViewModel.CredentialKind.allCases) { kind in
+                        Text(kind.label(provider)).tag(kind)
+                    }
+                }
+                .pickerStyle(.menu)
+                SecureField("Enter your credential", text: settingBinding(provider, \.credential))
                     .textFieldStyle(.roundedBorder)
                     .autocorrectionDisabled()
             }
-            Picker("Credential", selection: $model.credentialKind) {
-                ForEach(ContentViewModel.CredentialKind.allCases) { kind in
-                    Text(kind.label(model.provider)).tag(kind)
-                }
-            }
-            .pickerStyle(.menu)
-            SecureField("Enter your credential", text: $model.credential)
-                .textFieldStyle(.roundedBorder)
-                .autocorrectionDisabled()
+            .disabled(model.active)
+
             Text("Credentials stay in memory. Provider API usage charges apply.")
                 .font(.footnote)
                 .foregroundStyle(secondaryText)
-            Link("Open \(model.provider.name) API keys", destination: model.apiKeysURL)
-            if model.provider == .openAI {
+            Link("Open \(provider.name) API keys", destination: provider == .openAI
+                 ? URL(string: "https://platform.openai.com/api-keys")!
+                 : URL(string: "https://aistudio.google.com/apikey")!)
+                .disabled(model.active)
+            if provider == .openAI {
                 DisclosureGroup("About ChatGPT sign-in") {
-                    Text("The documented ChatGPT sign-in flow supports the Responses API. Realtime access through that flow is not confirmed. This sample uses an API key or a short-lived Realtime client secret.")
+                    Text("ChatGPT sign-in is documented for the Responses API. This sample uses an API key or a short-lived credential for Realtime.")
                         .font(.footnote)
-                        .padding(.top, 4)
                 }
             }
+            if settings.kind == .apiKey {
+                Text("A connection check opens a brief session with the microphone muted.")
+                    .font(.footnote)
+                if settings.verified {
+                    Label("Connection verified", systemImage: "checkmark.circle")
+                }
+                if model.checkingProvider == provider {
+                    ProgressView("Checking connection…")
+                    Button("Cancel") { model.close() }
+                } else {
+                    Button("Check connection") { model.checkConnection(provider) }
+                        .buttonStyle(.borderedProminent)
+                        .disabled(!settings.isComplete(for: provider) || model.active)
+                }
+            } else {
+                Text("Short-lived credentials are checked when you start a conversation.")
+                    .font(.footnote)
+            }
+            if model.checkError?.provider == provider, let message = model.checkError?.message {
+                Text(message).foregroundStyle(.red)
+            }
         }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(surface, in: panelShape)
-        .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
-        .disabled(model.active)
+    }
+
+    private func settingBinding(
+        _ provider: ConversationProvider,
+        _ field: WritableKeyPath<ContentViewModel.Settings, String>
+    ) -> Binding<String> {
+        Binding(
+            get: { model.settings[provider, default: .init()][keyPath: field] },
+            set: { value in model.update(provider) { $0[keyPath: field] = value } }
+        )
     }
 
     private var sessionPanel: some View {
@@ -164,7 +205,11 @@ struct ContentView: View {
                         .foregroundStyle(accent)
                         .accessibilityHidden(true)
                 }
-                Text(model.state == .connected && model.muted ? "Microphone muted" : model.status)
+                if model.state == .connected && model.muted {
+                    Text("Microphone muted")
+                } else {
+                    Text(model.status)
+                }
             }
             .font(.subheadline.weight(.semibold))
             if let errorMessage = model.errorMessage {
@@ -174,7 +219,7 @@ struct ContentView: View {
             }
             if model.active {
                 Button { model.toggleMute() } label: {
-                    Text(model.muted ? "Unmute microphone" : "Mute microphone")
+                    Text(model.muted ? LocalizedStringKey("Unmute microphone") : LocalizedStringKey("Mute microphone"))
                         .frame(minHeight: 32)
                 }
                     .disabled(model.state != .connected)

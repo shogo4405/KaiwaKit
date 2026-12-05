@@ -132,6 +132,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ja,
 				Base,
 			);
 			mainGroup = 2945CBB31B4BE66000104112;
@@ -326,7 +327,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = KaiwaKit;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone to talk with OpenAI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone for voice conversations with OpenAI or Gemini.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -381,7 +382,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = KaiwaKit;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone to talk with OpenAI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone for voice conversations with OpenAI or Gemini.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;

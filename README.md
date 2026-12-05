@@ -67,7 +67,7 @@ and the [changelog](CHANGELOG.md) for release and migration notes.
 
 Download the Apple Silicon app from [GitHub Releases](https://github.com/shogo4405/KaiwaKit/releases). Development snapshots are also available as the **KaiwaKit-macOS-arm64** artifact in [macOS builds](https://github.com/shogo4405/KaiwaKit/actions/workflows/macos.yml).
 
-Both samples let you choose OpenAI or Gemini, enter credentials, mute the microphone, and view transcripts.
+Open API settings from the gear icon to configure OpenAI or Gemini. Check the connection when using an API key, then select a service on the conversation screen. Short-lived credentials are checked when the call starts. The sample follows the system language (Japanese or English).
 
 ![macOS sample with Gemini selected](docs/images/macos-sample.png)
 
