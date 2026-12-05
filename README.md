@@ -1,5 +1,7 @@
 # <img src="Examples/Shared/Assets.xcassets/KaiwaMark.imageset/KaiwaMark.png" width="36" height="36" alt="" /> KaiwaKit
 
+[日本語](README.ja.md)
+
 [![Stars](https://img.shields.io/github/stars/shogo4405/KaiwaKit?style=social)](https://github.com/shogo4405/KaiwaKit/stargazers)
 [![SwiftPM](https://img.shields.io/badge/SwiftPM-supported-F05138?logo=swift&logoColor=white)](Package.swift)
 [![JitPack](https://jitpack.io/v/shogo4405/KaiwaKit.svg)](https://jitpack.io/#shogo4405/KaiwaKit)
