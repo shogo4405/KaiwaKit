@@ -44,7 +44,9 @@ For OpenAI, use `OpenAIConversationSession(configuration:)` instead, passing a
 `RealtimeSessionConfiguration(clientSecret:)`. Create a new session for each call.
 
 For Grok, use a fresh [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens)
-from your backend. The default voice model is `grok-voice-latest`.
+from your backend. The default voice model is `grok-voice-latest`. Interrupting
+playback clears queued audio locally. Grok may retain the full response in the
+provider-side conversation history.
 
 ```swift
 let session: any ConversationSession = GrokConversationSession(

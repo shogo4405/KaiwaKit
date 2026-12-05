@@ -51,6 +51,9 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
             }
     private var playbackSampleRate = 24_000
 
+    val playbackDrainTimeoutMillis: Long
+        get() = MAX_PENDING_BYTES * 1000L / (2 * playbackSampleRate) + 1000
+
     fun setPlaybackSampleRate(sampleRate: Int) {
         check(track == null)
         playbackSampleRate = sampleRate
@@ -139,7 +142,11 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
         if (bytes.isEmpty()) return
         synchronized(outputGuard) {
             if (closed) return
-            if (bytes.size % 2 != 0 || pendingBytes + bytes.size > 240_000) throw IOException("Gemini playback queue capacity exceeded")
+            if (bytes.size % 2 != 0 || pendingBytes + bytes.size > MAX_PENDING_BYTES) {
+                throw IOException(
+                    "Gemini playback queue capacity exceeded",
+                )
+            }
             if (playback.trySend(Chunk(bytes, generation)).isFailure) throw IOException("Gemini playback queue capacity exceeded")
             pendingBytes += bytes.size
         }
@@ -192,6 +199,10 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
                 track = null
             }
         }
+    }
+
+    private companion object {
+        const val MAX_PENDING_BYTES = 240_000
     }
 
     private data class Chunk(val bytes: ByteArray, val generation: Int)

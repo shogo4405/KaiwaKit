@@ -45,9 +45,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
@@ -373,7 +373,7 @@ class MainActivity : ComponentActivity() {
                     if (available.isEmpty()) {
                         TextButton(onClick = { settingsOpen = true }) { Text(R.string.setup_service.localized()) }
                     } else {
-                        TabRow(selectedTabIndex = available.indexOf(selected).coerceAtLeast(0)) {
+                        ScrollableTabRow(selectedTabIndex = available.indexOf(selected).coerceAtLeast(0), edgePadding = 0.dp) {
                             available.forEach { choice ->
                                 Tab(
                                     selected = choice == selected,

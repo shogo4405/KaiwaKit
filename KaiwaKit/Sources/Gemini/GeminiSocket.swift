@@ -26,7 +26,10 @@ final class URLSessionGeminiSocket: GeminiSocket, @unchecked Sendable {
     func send(_ text: String) async throws {
         guard let socket = current() else { throw ConversationError.closed }
         do { try await withTaskCancellationHandler { try await socket.send(.string(text)) } onCancel: { self.close() } }
-        catch { throw ConversationError.connection } // Do not expose authenticated URLs in NSError messages.
+        catch {
+            if socket.closeCode == .normalClosure { throw ConversationError.closed }
+            throw ConversationError.connection // Do not expose authenticated URLs in NSError messages.
+        }
     }
     func receive() async throws -> String {
         guard let socket = current() else { throw ConversationError.closed }

@@ -16,6 +16,7 @@ final class AppleGeminiAudio: GeminiAudio {
     private let player = AVAudioPlayerNode()
     private var capture: CaptureConverter?
     private var continuation: AsyncThrowingStream<Data, any Error>.Continuation?
+    private static let maxQueuedFrames = 120_000
     private var queuedFrames = 0
     var hasPendingPlayback: Bool { queuedFrames > 0 }
     private var generation = 0
@@ -58,7 +59,7 @@ final class AppleGeminiAudio: GeminiAudio {
         guard bytes.count % 2 == 0 else { throw ConversationError.protocolMessage }
         let frames = bytes.count / 2
         guard frames > 0 else { return }
-        guard queuedFrames + frames <= 120_000,
+        guard queuedFrames + frames <= Self.maxQueuedFrames,
               let buffer = AVAudioPCMBuffer(pcmFormat: playbackFormat, frameCapacity: AVAudioFrameCount(frames)),
               let samples = buffer.floatChannelData?[0] else { throw ConversationError.overflow }
         buffer.frameLength = AVAudioFrameCount(frames)
@@ -86,7 +87,8 @@ final class AppleGeminiAudio: GeminiAudio {
     func setMicrophoneEnabled(_ enabled: Bool) { self.enabled = enabled; capture?.setEnabled(enabled) }
     func drainPlayback() async {
         stopCapture()
-        let deadline = ProcessInfo.processInfo.systemUptime + 5
+        let queuedDuration = Double(queuedFrames) / playbackFormat.sampleRate
+        let deadline = ProcessInfo.processInfo.systemUptime + queuedDuration + 1
         while hasPendingPlayback && !Task.isCancelled && ProcessInfo.processInfo.systemUptime < deadline {
             try? await Task.sleep(nanoseconds: 20_000_000)
         }

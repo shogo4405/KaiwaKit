@@ -34,11 +34,15 @@ internal class PCMWebSocketConversationSession(
     override val state get() = runner.state
     override val failure get() = runner.failure
     override val events get() = runner.events
+    private val stopRequested = AtomicBoolean()
     private val runner = ConversationRunner { ready -> execute(ready) }
 
     override suspend fun connect() = runner.connect()
 
-    override suspend fun close() = runner.close()
+    override suspend fun close() {
+        stopRequested.set(true)
+        runner.close()
+    }
 
     override fun setMicrophoneEnabled(enabled: Boolean) = audio.setMicrophoneEnabled(enabled)
 
@@ -76,11 +80,13 @@ internal class PCMWebSocketConversationSession(
                     sender.cancel()
                 }
                 audio.stopCapture()
-                withTimeoutOrNull(5_000) {
+                withTimeoutOrNull(audio.playbackDrainTimeoutMillis) {
                     while (audio.hasPendingPlayback) delay(20)
                 }
             } finally {
-                socket?.cancel()
+                if (!normalClose.get()) {
+                    if (stopRequested.get()) socket?.close(1000, null) else socket?.cancel()
+                }
                 incoming.cancel()
                 audio.close()
             }
@@ -144,6 +150,7 @@ internal class PCMWebSocketConversationSession(
         ) {
             if (code == 1000) {
                 normalClose.set(true)
+                webSocket.close(1000, null)
                 incoming.close()
             } else {
                 incoming.close(IOException("WebSocket connection closed"))

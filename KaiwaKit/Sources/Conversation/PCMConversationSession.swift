@@ -102,6 +102,8 @@ final class PCMConversationSession: ConversationSession {
                     }
                 } catch {
                     guard !Task.isCancelled, state != .closed else { return }
+                    // The receive loop owns playback drain after a remote normal close.
+                    if state == .connected, let reason = error as? ConversationError, reason == .closed { return }
                     output.finish(error)
                     await close()
                 }

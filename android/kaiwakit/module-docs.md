@@ -33,7 +33,8 @@ Create a fresh session per call. Use `OpenAIConversationSession(context,
 RealtimeSessionConfiguration(...))` for OpenAI with the same lifecycle.
 
 For Grok, fetch an [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens)
-from your backend for each call.
+from your backend for each call. An interruption clears queued audio locally.
+Grok may retain the full response in the provider-side conversation history.
 
 ```kotlin
 val session: ConversationSession = GrokConversationSession(
