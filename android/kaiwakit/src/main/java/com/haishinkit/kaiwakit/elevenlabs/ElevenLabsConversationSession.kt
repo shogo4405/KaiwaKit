@@ -21,5 +21,5 @@ class ElevenLabsConversationSession(
         request = { ElevenLabsWire.request(credential) },
         setup = ElevenLabsWire.SETUP,
         encodeAudio = ElevenLabsWire::audio,
-        decode = ElevenLabsWire::message,
+        decode = ElevenLabsWire.Decoder()::message,
     )

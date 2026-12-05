@@ -20,7 +20,9 @@ struct GrokWireTests {
         #expect(input.input == "Hi" && input.inputFinished)
         let output = try GrokWire.decode(#"{"type":"response.output_audio_transcript.done","transcript":"Hello"}"#)
         #expect(output.output == "Hello" && output.outputFinished)
-        #expect(try GrokWire.decode(#"{"type":"input_audio_buffer.speech_started"}"#).interrupted)
+        let speechStart = #"{"type":"input_audio_buffer.speech_started"}"#
+        #expect(try !GrokWire.decode(speechStart).interrupted)
+        #expect(try GrokWire.decode(speechStart, assistantPlaying: true).interrupted)
         #expect(throws: ConversationError.self) {
             try GrokWire.decode(#"{"type":"response.output_audio.delta","delta":"AQ=="}"#)
         }

@@ -29,13 +29,24 @@ class ElevenLabsWireTest {
         val metadata =
             """{"type":"conversation_initiation_metadata","conversation_initiation_metadata_event":
                {"user_input_audio_format":"pcm_16000","agent_output_audio_format":"pcm_44100"}}"""
-        val ready = ElevenLabsWire.message(metadata)
+        val decoder = ElevenLabsWire.Decoder()
+        val ready = decoder.message(metadata)
         assertTrue(ready.ready)
         assertEquals(44_100, checkNotNull(ready.playbackSampleRate))
-        val ping = ElevenLabsWire.message("""{"type":"ping","ping_event":{"event_id":7}}""")
+        val ping = decoder.message("""{"type":"ping","ping_event":{"event_id":7}}""")
         val pong = Json.parseToJsonElement(checkNotNull(ping.reply)).jsonObject
         assertEquals("pong", pong.getValue("type").jsonPrimitive.content)
         assertEquals(7, pong.getValue("event_id").jsonPrimitive.int)
+    }
+
+    @Test
+    fun discardsAudioAtOrBeforeTheLastInterruption() {
+        val decoder = ElevenLabsWire.Decoder()
+        val audio = """{"type":"audio","audio_event":{"audio_base_64":"AQI=","event_id":10}}"""
+        assertTrue(decoder.message(audio).audio != null)
+        assertTrue(decoder.message("""{"type":"interruption","interruption_event":{"event_id":10}}""").interrupted)
+        assertEquals(null, decoder.message(audio).audio)
+        assertTrue(decoder.message(audio.replace(":10", ":11")).audio != null)
     }
 
     @Test(expected = IOException::class)
@@ -43,6 +54,6 @@ class ElevenLabsWireTest {
         val metadata =
             """{"type":"conversation_initiation_metadata","conversation_initiation_metadata_event":
                {"user_input_audio_format":"ulaw_8000","agent_output_audio_format":"pcm_16000"}}"""
-        ElevenLabsWire.message(metadata)
+        ElevenLabsWire.Decoder().message(metadata)
     }
 }

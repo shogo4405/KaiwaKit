@@ -16,13 +16,16 @@ class GrokSessionConfiguration(
 }
 
 /** Grok Speech to Speech over WebSocket. The host owns microphone permission and audio routing. */
-class GrokConversationSession(
-    context: Context,
+class GrokConversationSession private constructor(
     configuration: GrokSessionConfiguration,
+    audio: AndroidGeminiAudio,
 ) : ConversationSession by PCMWebSocketConversationSession(
-        audio = AndroidGeminiAudio(context.applicationContext),
+        audio = audio,
         request = { GrokWire.request(configuration.credentialProvider(), configuration.model) },
         setup = GrokWire.setup,
         encodeAudio = GrokWire::audio,
-        decode = GrokWire::message,
-    )
+        decode = { GrokWire.message(it, audio.hasPendingPlayback) },
+    ) {
+    constructor(context: Context, configuration: GrokSessionConfiguration) :
+        this(configuration, AndroidGeminiAudio(context.applicationContext))
+}

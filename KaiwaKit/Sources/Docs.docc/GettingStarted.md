@@ -54,7 +54,9 @@ let session: any ConversationSession = GrokConversationSession(
 
 For ElevenLabs, use a public agent ID or a [signed WebSocket URL](https://elevenlabs.io/docs/api-reference/conversations/get-signed-url)
 issued by your backend for a private agent. Configure the agent to use 16 kHz PCM
-input and PCM output, and enable user transcript and agent response events for captions.
+input and PCM output, and enable user transcript and agent response events for captions. Agent response
+transcripts report generated text. An interrupted response can include words that
+were still queued for playback.
 
 ```swift
 let session: any ConversationSession = ElevenLabsConversationSession(

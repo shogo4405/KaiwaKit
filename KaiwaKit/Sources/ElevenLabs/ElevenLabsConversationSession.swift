@@ -21,8 +21,9 @@ public final class ElevenLabsConversationSession: ConversationSession {
             open: { try await socket.open(ElevenLabsWire.url(credential)) },
             setup: { ElevenLabsWire.setup },
             encodeAudio: ElevenLabsWire.audio,
-            decode: ElevenLabsWire.decode,
-            configurePlayback: { try audio.setPlaybackSampleRate(Double($0)) }
+            decode: ElevenLabsWire.Decoder().decode,
+            configurePlayback: { try audio.setPlaybackSampleRate(Double($0)) },
+            drainPlayback: { await audio.drainPlayback() }
         )
     }
 

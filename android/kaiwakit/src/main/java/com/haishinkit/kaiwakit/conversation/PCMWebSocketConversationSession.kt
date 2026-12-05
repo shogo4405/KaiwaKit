@@ -3,14 +3,17 @@ package com.haishinkit.kaiwakit.conversation
 import com.haishinkit.kaiwakit.gemini.AndroidGeminiAudio
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.WebSocket
 import okhttp3.WebSocketListener
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal data class PCMWebSocketMessage(
     val ready: Boolean = false,
@@ -43,10 +46,11 @@ internal class PCMWebSocketConversationSession(
         coroutineScope {
             val incoming = Channel<String>(64)
             var socket: WebSocket? = null
+            val normalClose = AtomicBoolean()
             try {
                 val connected =
                     withTimeout(30_000) {
-                        val connection = client.newWebSocket(request(), Listener(incoming))
+                        val connection = client.newWebSocket(request(), Listener(incoming, normalClose))
                         socket = connection
                         send(connection, setup)
                         var message = receive(connection, incoming)
@@ -55,12 +59,25 @@ internal class PCMWebSocketConversationSession(
                         connection
                     }
                 val capture = audio.start(this)
-                val sender = launch { for (bytes in capture) send(connected, encodeAudio(bytes)) }
+                val sender =
+                    launch {
+                        for (bytes in capture) {
+                            if (normalClose.get()) break
+                            if (connected.queueSize() > 256 * 1024 || !connected.send(encodeAudio(bytes))) {
+                                if (normalClose.get()) break
+                                throw IOException("Unable to send a conversation message")
+                            }
+                        }
+                    }
                 try {
                     ready()
                     for (text in incoming) handle(decodeAndReply(connected, text))
                 } finally {
                     sender.cancel()
+                }
+                audio.stopCapture()
+                withTimeoutOrNull(5_000) {
+                    while (audio.hasPendingPlayback) delay(20)
                 }
             } finally {
                 socket?.cancel()
@@ -106,7 +123,10 @@ internal class PCMWebSocketConversationSession(
         }
     }
 
-    private class Listener(private val incoming: Channel<String>) : WebSocketListener() {
+    private class Listener(
+        private val incoming: Channel<String>,
+        private val normalClose: AtomicBoolean,
+    ) : WebSocketListener() {
         override fun onMessage(
             webSocket: WebSocket,
             text: String,
@@ -122,7 +142,12 @@ internal class PCMWebSocketConversationSession(
             code: Int,
             reason: String,
         ) {
-            if (code == 1000) incoming.close() else incoming.close(IOException("WebSocket connection closed"))
+            if (code == 1000) {
+                normalClose.set(true)
+                incoming.close()
+            } else {
+                incoming.close(IOException("WebSocket connection closed"))
+            }
         }
 
         override fun onFailure(

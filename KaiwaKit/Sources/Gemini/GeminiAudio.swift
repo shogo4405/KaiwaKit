@@ -17,6 +17,7 @@ final class AppleGeminiAudio: GeminiAudio {
     private var capture: CaptureConverter?
     private var continuation: AsyncThrowingStream<Data, any Error>.Continuation?
     private var queuedFrames = 0
+    var hasPendingPlayback: Bool { queuedFrames > 0 }
     private var generation = 0
     private var tapped = false
     private var enabled = true
@@ -83,14 +84,26 @@ final class AppleGeminiAudio: GeminiAudio {
         if engine.isRunning { player.play() }
     }
     func setMicrophoneEnabled(_ enabled: Bool) { self.enabled = enabled; capture?.setEnabled(enabled) }
-    func close() {
+    func drainPlayback() async {
+        stopCapture()
+        let deadline = ProcessInfo.processInfo.systemUptime + 5
+        while hasPendingPlayback && !Task.isCancelled && ProcessInfo.processInfo.systemUptime < deadline {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+
+    private func stopCapture() {
         continuation?.finish()
         continuation = nil
         if tapped { engine.inputNode.removeTap(onBus: 0); tapped = false }
+        capture = nil
+    }
+
+    func close() {
+        stopCapture()
         interrupt()
         engine.stop()
         player.stop()
-        capture = nil
     }
 }
 

@@ -47,7 +47,10 @@ internal object GrokWire {
             put("audio", Base64.getEncoder().encodeToString(bytes))
         }.toString()
 
-    fun message(text: String): PCMWebSocketMessage {
+    fun message(
+        text: String,
+        assistantPlaying: Boolean = false,
+    ): PCMWebSocketMessage {
         val event = decode(text)
         val type = event.getValue("type").jsonPrimitive.content
         return when (type) {
@@ -65,7 +68,7 @@ internal object GrokWire {
                 val transcript = event["transcript"]?.jsonPrimitive?.contentOrNull
                 PCMWebSocketMessage(transcript = transcript?.let { ConversationEvent.Transcript(speaker, it, true) })
             }
-            "input_audio_buffer.speech_started" -> PCMWebSocketMessage(interrupted = true)
+            "input_audio_buffer.speech_started" -> PCMWebSocketMessage(interrupted = assistantPlaying)
             "response.done" -> {
                 if (event["response"]?.jsonObject?.get("status")?.jsonPrimitive?.contentOrNull == "failed") {
                     throw IOException("Grok response failed")

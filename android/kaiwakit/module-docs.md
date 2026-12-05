@@ -44,7 +44,8 @@ val session: ConversationSession = GrokConversationSession(
 
 For ElevenLabs, use a public agent ID or a backend-issued signed WebSocket URL
 with `ElevenLabsConversationSession`. Configure the agent for 16 kHz PCM input and
-PCM output, and enable user transcript and agent response events for captions.
+PCM output, and enable user transcript and agent response events for captions. Agent response
+transcripts can include generated words still queued when playback is interrupted.
 
 ## Lower-level OpenAI SDK usage
 

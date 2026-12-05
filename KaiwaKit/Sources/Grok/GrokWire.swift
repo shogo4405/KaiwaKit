@@ -40,7 +40,7 @@ enum GrokWire {
         try encode(["type": "input_audio_buffer.append", "audio": bytes.base64EncodedString()])
     }
 
-    static func decode(_ text: String) throws -> PCMConversationMessage {
+    static func decode(_ text: String, assistantPlaying: Bool = false) throws -> PCMConversationMessage {
         guard text.utf8.count <= 1024 * 1024 else { throw ConversationError.protocolMessage }
         guard let event = try JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any],
               let type = event["type"] as? String else { throw ConversationError.protocolMessage }
@@ -60,7 +60,7 @@ enum GrokWire {
             message.output = event["transcript"] as? String
             message.outputFinished = true
         case "input_audio_buffer.speech_started":
-            message.interrupted = true
+            message.interrupted = assistantPlaying
         case "response.done":
             let response = event["response"] as? [String: Any]
             if response?["status"] as? String == "failed" { throw ConversationError.connection }

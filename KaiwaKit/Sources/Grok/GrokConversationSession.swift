@@ -24,12 +24,14 @@ public final class GrokConversationSession: ConversationSession {
 
     public init(configuration: GrokSessionConfiguration) {
         let socket = URLSessionGeminiSocket()
+        let audio = AppleGeminiAudio()
         session = PCMConversationSession(
-            socket: socket, audio: AppleGeminiAudio(),
+            socket: socket, audio: audio,
             open: { try await socket.open(GrokWire.request(configuration)) },
             setup: GrokWire.setup,
             encodeAudio: GrokWire.audio,
-            decode: GrokWire.decode
+            decode: { try GrokWire.decode($0, assistantPlaying: audio.hasPendingPlayback) },
+            drainPlayback: { await audio.drainPlayback() }
         )
     }
 

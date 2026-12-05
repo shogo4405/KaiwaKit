@@ -41,6 +41,14 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
     private var track: AudioTrack? = null
     private var generation = 0
     private var pendingBytes = 0
+    private var writtenBytes = 0L
+
+    val hasPendingPlayback: Boolean
+        get() =
+            synchronized(outputGuard) {
+                val playedFrames = track?.playbackHeadPosition?.toUInt()?.toLong() ?: 0L
+                pendingBytes > 0 || ((writtenBytes / 2 - playedFrames) and 0xFFFFFFFFL) in 1L..0x7FFFFFFFL
+            }
     private var playbackSampleRate = 24_000
 
     fun setPlaybackSampleRate(sampleRate: Int) {
@@ -51,6 +59,8 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
     @Volatile private var enabled = true
 
     @Volatile private var closed = false
+
+    @Volatile private var captureStopped = false
 
     @SuppressLint("MissingPermission")
     override fun start(scope: CoroutineScope): ReceiveChannel<ByteArray> {
@@ -86,10 +96,10 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
         track?.play()
         scope.launch(Dispatchers.IO) {
             val bytes = ByteArray(640)
-            while (isActive && !closed) {
+            while (isActive && !closed && !captureStopped) {
                 val count = input.read(bytes, 0, bytes.size, AudioRecord.READ_BLOCKING)
                 currentCoroutineContext().ensureActive()
-                if (closed) break
+                if (closed || captureStopped) break
                 if (count < 0) throw IOException("Microphone capture failed")
                 if (count == 0) {
                     delay(2)
@@ -107,7 +117,9 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
                             if (chunk.generation != generation) {
                                 -1
                             } else {
-                                track?.write(chunk.bytes, offset, chunk.bytes.size - offset, AudioTrack.WRITE_NON_BLOCKING) ?: -1
+                                val count = track?.write(chunk.bytes, offset, chunk.bytes.size - offset, AudioTrack.WRITE_NON_BLOCKING) ?: -1
+                                if (count > 0) writtenBytes += count
+                                count
                             }
                         }
                     if (written < 0) {
@@ -137,6 +149,7 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
         synchronized(outputGuard) {
             generation++
             pendingBytes = 0
+            writtenBytes = 0
             while (playback.tryReceive().isSuccess) { /* Drop audio from the interrupted turn. */ }
             track?.pause()
             track?.flush()
@@ -146,6 +159,12 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
 
     override fun setMicrophoneEnabled(enabled: Boolean) {
         this.enabled = enabled
+    }
+
+    fun stopCapture() {
+        captureStopped = true
+        val input = recorder ?: return
+        if (input.recordingState == AudioRecord.RECORDSTATE_RECORDING) input.stop()
     }
 
     override fun close() {

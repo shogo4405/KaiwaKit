@@ -7,6 +7,7 @@ final class PCMConversationSession: ConversationSession {
     private let open: () async throws -> Void
     private let setup: () throws -> String
     private let encodeAudio: (Data) throws -> String
+    private let drainPlayback: (() async -> Void)?
     private let configurePlayback: (Int) throws -> Void
     private let decode: (String) throws -> PCMConversationMessage
     private let socket: any GeminiSocket
@@ -25,7 +26,8 @@ final class PCMConversationSession: ConversationSession {
         setup: @escaping () throws -> String,
         encodeAudio: @escaping (Data) throws -> String,
         decode: @escaping (String) throws -> PCMConversationMessage,
-        configurePlayback: @escaping (Int) throws -> Void = { _ in }
+        configurePlayback: @escaping (Int) throws -> Void = { _ in },
+        drainPlayback: (() async -> Void)? = nil
     ) {
         self.socket = socket
         self.audio = audio
@@ -34,6 +36,7 @@ final class PCMConversationSession: ConversationSession {
         self.encodeAudio = encodeAudio
         self.decode = decode
         self.configurePlayback = configurePlayback
+        self.drainPlayback = drainPlayback
     }
 
     func connect() async throws {
@@ -64,6 +67,8 @@ final class PCMConversationSession: ConversationSession {
                 } catch {
                     guard !Task.isCancelled, state != .closed else { return }
                     if state == .connected, let reason = error as? ConversationError, reason == .closed {
+                        sender?.cancel()
+                        await drainPlayback?()
                         await close()
                         return
                     }
