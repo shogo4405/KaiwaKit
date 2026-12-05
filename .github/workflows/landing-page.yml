@@ -4,7 +4,7 @@ on:
     branches: [main]
     paths:
       - docs/site/**
-      - docs/images/macos-sample.png
+      - docs/images/macos-conversation-ja-dark.png
       - .github/scripts/build_documentation_site.rb
       - .github/workflows/landing-page.yml
   workflow_dispatch:
