@@ -31,9 +31,9 @@ jobs:
             CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= build
       - name: Verify and archive app
         run: |
-          APP="$RUNNER_TEMP/kaiwa-example/Build/Products/Debug/Kaiwa Example.app"
+          APP="$RUNNER_TEMP/kaiwa-example/Build/Products/Debug/KaiwaKit.app"
           codesign --verify --deep --strict "$APP"
-          lipo "$APP/Contents/MacOS/Kaiwa Example" -verify_arch arm64
+          lipo "$APP/Contents/MacOS/KaiwaKit" -verify_arch arm64
           ditto -c -k --sequesterRsrc --keepParent "$APP" "$RUNNER_TEMP/KaiwaKit-macOS-arm64.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

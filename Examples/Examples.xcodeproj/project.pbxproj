@@ -24,7 +24,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		BC6841622E3CFBE0008FBFEE /* Kaiwa Example.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Kaiwa Example.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC6841622E3CFBE0008FBFEE /* KaiwaKit.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "KaiwaKit.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC91287D2D12E7540077EFF3 /* Examples.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Examples.xcodeproj; sourceTree = "<group>"; };
 		BC9128F82D12E9970077EFF3 /* Examples.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; path = Examples.xcodeproj; sourceTree = "<group>"; };
 		BCD916432D3A934400D30743 /* KaiwaKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = KaiwaKit; path = ../; sourceTree = SOURCE_ROOT; };
@@ -59,7 +59,7 @@
 		2945CBBE1B4BE66000104112 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				BC6841622E3CFBE0008FBFEE /* Kaiwa Example.app */,
+				BC6841622E3CFBE0008FBFEE /* KaiwaKit.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -105,8 +105,8 @@
 			packageProductDependencies = (
 				BC553FA02EC0A0DD0045DD54 /* KaiwaKit */,
 			);
-			productName = "Kaiwa Example";
-			productReference = BC6841622E3CFBE0008FBFEE /* Kaiwa Example.app */;
+			productName = KaiwaKit;
+			productReference = BC6841622E3CFBE0008FBFEE /* KaiwaKit.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */
@@ -132,6 +132,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
+				ja,
 				Base,
 			);
 			mainGroup = 2945CBB31B4BE66000104112;
@@ -326,7 +327,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = KaiwaKit;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone to talk with OpenAI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone for voice conversations with OpenAI or Gemini.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -346,7 +347,8 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.github.shogo4405.KaiwaKit.Example-iOS";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Kaiwa_Example;
+				PRODUCT_NAME = KaiwaKit;
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";
@@ -380,7 +382,7 @@
 				GCC_C_LANGUAGE_STANDARD = gnu17;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_CFBundleDisplayName = KaiwaKit;
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone to talk with OpenAI.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "Use the microphone for voice conversations with OpenAI or Gemini.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -399,7 +401,8 @@
 				MARKETING_VERSION = 1.1.0;
 				MTL_FAST_MATH = YES;
 				PRODUCT_BUNDLE_IDENTIFIER = "com.github.shogo4405.KaiwaKit.Example-iOS";
-				PRODUCT_NAME = "$(TARGET_NAME)";
+				PRODUCT_MODULE_NAME = Kaiwa_Example;
+				PRODUCT_NAME = KaiwaKit;
 				REGISTER_APP_GROUPS = YES;
 				SDKROOT = auto;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator macosx";

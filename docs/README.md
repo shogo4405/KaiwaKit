@@ -93,7 +93,7 @@ with generated notes if it does not exist. Re-running a tag replaces the asset
 without changing an existing Release's title or notes. No tag is created.
 
 Main and pull-request builds keep the **KaiwaKit-macOS-arm64** Actions artifact
-for 90 days. Extract the ZIP to get `Kaiwa Example.app`.
+for 90 days. Extract the ZIP to get `KaiwaKit.app`.
 
 The app uses the Debug configuration and is ad-hoc signed, without Developer ID notarization. macOS may
 require approval before opening a downloaded development build. The archive keeps
