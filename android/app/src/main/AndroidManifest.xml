@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <application android:label="Kaiwa" android:icon="@mipmap/ic_kaiwa" android:dataExtractionRules="@xml/data_extraction_rules" android:allowBackup="false" android:fullBackupContent="false" android:theme="@style/Theme.KaiwaSample" android:usesCleartextTraffic="false">
+    <application android:label="KaiwaKit" android:icon="@mipmap/ic_kaiwa" android:dataExtractionRules="@xml/data_extraction_rules" android:allowBackup="false" android:fullBackupContent="false" android:theme="@style/Theme.KaiwaSample" android:usesCleartextTraffic="false">
         <activity android:name=".MainActivity" android:configChanges="uiMode" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
