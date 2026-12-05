@@ -46,9 +46,8 @@ the Android SDK but does not build the sample or require a local HaishinKit chec
 
 ## 🖼️ Screenshot
 
-`images/macos-sample.png` is an actual capture of the macOS sample with Gemini
-selected and no credential entered. It illustrates the sample's connection UI,
-not a live or simulated conversation.
+`images/macos-sample.png` shows the macOS sample’s conversation screen in
+Japanese and dark mode before connecting to a provider.
 
 ## ✅ Verification
 
