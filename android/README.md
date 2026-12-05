@@ -3,6 +3,8 @@
 Native Kotlin voice conversations with **OpenAI Realtime**, **Gemini Live**, **Grok Speech to Speech**, and **ElevenLabs Agents**.
 The SDK and Jetpack Compose sample build independently of the Swift package.
 
+Grok and ElevenLabs are available on the development branch. The published 1.1.0 package includes OpenAI and Gemini.
+
 ## 📦 Library
 
 Install through JitPack using the [root README](../README.md). Detailed API and

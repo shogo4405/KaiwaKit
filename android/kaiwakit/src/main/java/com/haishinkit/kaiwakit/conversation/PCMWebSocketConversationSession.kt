@@ -35,6 +35,7 @@ internal class PCMWebSocketConversationSession(
     override val failure get() = runner.failure
     override val events get() = runner.events
     private val stopRequested = AtomicBoolean()
+    private val normalClose = AtomicBoolean()
     private val runner = ConversationRunner { ready -> execute(ready) }
 
     override suspend fun connect() = runner.connect()
@@ -50,7 +51,6 @@ internal class PCMWebSocketConversationSession(
         coroutineScope {
             val incoming = Channel<String>(64)
             var socket: WebSocket? = null
-            val normalClose = AtomicBoolean()
             try {
                 val connected =
                     withTimeout(30_000) {
@@ -66,11 +66,7 @@ internal class PCMWebSocketConversationSession(
                 val sender =
                     launch {
                         for (bytes in capture) {
-                            if (normalClose.get()) break
-                            if (connected.queueSize() > 256 * 1024 || !connected.send(encodeAudio(bytes))) {
-                                if (normalClose.get()) break
-                                throw IOException("Unable to send a conversation message")
-                            }
+                            if (!send(connected, encodeAudio(bytes))) break
                         }
                     }
                 try {
@@ -81,6 +77,7 @@ internal class PCMWebSocketConversationSession(
                 }
                 audio.stopCapture()
                 withTimeoutOrNull(audio.playbackDrainTimeoutMillis) {
+                    while (!audio.padShortFinalAudio()) delay(20)
                     while (audio.hasPendingPlayback) delay(20)
                 }
             } finally {
@@ -123,10 +120,11 @@ internal class PCMWebSocketConversationSession(
     private fun send(
         socket: WebSocket,
         message: String,
-    ) {
-        if (socket.queueSize() > 256 * 1024 || !socket.send(message)) {
-            throw IOException("Unable to send a conversation message")
-        }
+    ): Boolean {
+        if (normalClose.get()) return false
+        if (socket.queueSize() <= 256 * 1024 && socket.send(message)) return true
+        if (normalClose.get()) return false
+        throw IOException("Unable to send a conversation message")
     }
 
     private class Listener(

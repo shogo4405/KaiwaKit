@@ -14,6 +14,8 @@
 
 HaishinKit を基盤に、**OpenAI Realtime**、**Gemini Live**、**Grok Speech to Speech**、**ElevenLabs Agents** を使ったリアルタイム音声会話を実装できる、Swift と Kotlin のネイティブライブラリです。
 
+Grok と ElevenLabs は開発ブランチで利用できます。公開済みの 1.1.0 のパッケージとサンプルは OpenAI と Gemini に対応しています。
+
 ## ✨ 主な機能
 
 - OpenAI には WebRTC、Gemini、Grok、ElevenLabs には WebSocket で接続できます。

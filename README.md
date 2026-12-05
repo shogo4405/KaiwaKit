@@ -14,6 +14,8 @@
 
 Native Swift and Kotlin libraries for real-time voice conversations with **OpenAI Realtime**, **Gemini Live**, **Grok Speech to Speech**, and **ElevenLabs Agents**, built on HaishinKit.
 
+Grok and ElevenLabs are available on the development branch. The published 1.1.0 packages and sample release include OpenAI and Gemini.
+
 ## ✨ Features
 
 - OpenAI over WebRTC, with Gemini, Grok, and ElevenLabs over WebSocket.

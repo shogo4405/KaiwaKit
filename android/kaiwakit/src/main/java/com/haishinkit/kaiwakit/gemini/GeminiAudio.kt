@@ -120,7 +120,8 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
                             if (chunk.generation != generation) {
                                 -1
                             } else {
-                                val count = track?.write(chunk.bytes, offset, chunk.bytes.size - offset, AudioTrack.WRITE_NON_BLOCKING) ?: -1
+                                val count =
+                                    track?.write(chunk.bytes, offset, chunk.bytes.size - offset, AudioTrack.WRITE_NON_BLOCKING) ?: -1
                                 if (count > 0) writtenBytes += count
                                 count
                             }
@@ -167,6 +168,20 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
     override fun setMicrophoneEnabled(enabled: Boolean) {
         this.enabled = enabled
     }
+
+    fun padShortFinalAudio(): Boolean =
+        synchronized(outputGuard) {
+            val output = track ?: return true
+            if (output.playbackHeadPosition != 0 || !hasPendingPlayback) return true
+            // A short final chunk may never fill the streaming track's start buffer.
+            val padding = output.bufferSizeInFrames * 2 - writtenBytes
+            if (padding <= 0 || pendingBytes >= output.bufferSizeInFrames * 2) return true
+            if (pendingBytes + padding > MAX_PENDING_BYTES) return false
+            val silence = Chunk(ByteArray(padding.toInt()), generation)
+            if (playback.trySend(silence).isFailure) return false
+            pendingBytes += silence.bytes.size
+            true
+        }
 
     fun stopCapture() {
         captureStopped = true
