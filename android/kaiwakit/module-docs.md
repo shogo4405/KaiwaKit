@@ -1,10 +1,10 @@
 # Module kaiwakit
 
-Native Kotlin APIs for OpenAI Realtime and Gemini Live voice conversations.
+Native Kotlin APIs for OpenAI Realtime, Gemini Live, and Grok Speech to Speech.
 
 Use `ConversationSession` for a shared connection lifecycle, microphone mute,
 transcripts, and interruption events. `OpenAIConversationSession` uses WebRTC;
-`GeminiConversationSession` uses HaishinKit.kt's libdatachannel WebSocket.
+`GeminiConversationSession` and `GrokConversationSession` use WebSocket.
 The host application grants microphone permission and configures audio routing.
 Create a new session for each call and close it when the call ends.
 
@@ -13,7 +13,7 @@ streams for applications that manage their own audio pipeline.
 
 ## Shared SDK API
 
-`OpenAIConversationSession` and `GeminiConversationSession` implement
+`OpenAIConversationSession`, `GeminiConversationSession`, and `GrokConversationSession` implement
 `ConversationSession`. They own capture/playback; the host owns permission and
 audio routing. Subscribe to `events` and `failure` before connecting. Transcript
 text is cumulative for each segment; show `isFinal` events for completed text.
@@ -31,6 +31,16 @@ session.close()
 
 Create a fresh session per call. Use `OpenAIConversationSession(context,
 RealtimeSessionConfiguration(...))` for OpenAI with the same lifecycle.
+
+For Grok, fetch an [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens)
+from your backend for each call.
+
+```kotlin
+val session: ConversationSession = GrokConversationSession(
+    context,
+    GrokSessionConfiguration(credentialProvider = { backend.fetchGrokEphemeralToken() }),
+)
+```
 
 ## Lower-level OpenAI SDK usage
 

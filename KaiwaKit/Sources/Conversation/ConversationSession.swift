@@ -1,9 +1,15 @@
 import Foundation
 
 public enum ConversationProvider: String, CaseIterable, Sendable, Identifiable {
-    case openAI, gemini
+    case openAI, gemini, grok
     public var id: String { rawValue }
-    public var name: String { self == .openAI ? "OpenAI" : "Gemini" }
+    public var name: String {
+        switch self {
+        case .openAI: "OpenAI"
+        case .gemini: "Gemini"
+        case .grok: "Grok"
+        }
+    }
 }
 public enum ConversationState: Sendable { case idle, connecting, connected, closing, closed }
 public enum ConversationSpeaker: Sendable { case user, assistant }

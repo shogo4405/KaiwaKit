@@ -16,6 +16,8 @@ import com.haishinkit.kaiwakit.conversation.Speaker
 import com.haishinkit.kaiwakit.gemini.GeminiConversationSession
 import com.haishinkit.kaiwakit.gemini.GeminiCredentialKind
 import com.haishinkit.kaiwakit.gemini.GeminiSessionConfiguration
+import com.haishinkit.kaiwakit.grok.GrokConversationSession
+import com.haishinkit.kaiwakit.grok.GrokSessionConfiguration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -81,6 +83,8 @@ internal class ConversationController(private val context: Context) {
                                         }
                                     }),
                                 )
+                            ConversationProvider.GROK ->
+                                GrokConversationSession(context, GrokSessionConfiguration(credentialProvider = { credential }))
                             ConversationProvider.GEMINI ->
                                 GeminiConversationSession(
                                     context,

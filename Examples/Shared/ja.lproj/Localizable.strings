@@ -23,7 +23,7 @@
 "End conversation" = "会話を終了";
 "Transcript" = "文字起こし";
 "Your conversation will appear here." = "会話の文字起こしがここに表示されます。";
-"Talk with OpenAI or Gemini. Responses use an AI-generated voice." = "OpenAI や Gemini と会話できます。応答には AI 生成の音声を使います。";
+"Talk with OpenAI, Gemini, or Grok. Responses use an AI-generated voice." = "OpenAI、Gemini、Grok と会話できます。応答には AI 生成の音声を使います。";
 "Disconnected" = "未接続";
 "Connecting…" = "接続中…";
 "Disconnecting…" = "切断中…";

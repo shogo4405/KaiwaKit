@@ -1,16 +1,6 @@
 import Foundation
 
 enum GeminiWire {
-    struct Message: Sendable {
-        var setupComplete = false
-        var audio: [Data] = []
-        var input: String?
-        var output: String?
-        var inputFinished = false
-        var outputFinished = false
-        var turnComplete = false
-        var interrupted = false
-    }
     static func url(_ credential: GeminiCredential) throws -> URL {
         let key: String
         let parameter: String
@@ -42,14 +32,14 @@ enum GeminiWire {
     static func audio(_ bytes: Data) throws -> String {
         try encode(["realtimeInput": ["audio": ["mimeType": "audio/pcm;rate=16000", "data": bytes.base64EncodedString()]]])
     }
-    static func decode(_ text: String) throws -> Message {
+    static func decode(_ text: String) throws -> PCMConversationMessage {
         guard text.utf8.count <= 1024 * 1024, let data = text.data(using: .utf8),
               let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { throw ConversationError.protocolMessage }
         guard root["error"] == nil, root["goAway"] == nil else { throw ConversationError.connection }
         let content = root["serverContent"] as? [String: Any] ?? [:]
         let input = content["inputTranscription"] as? [String: Any] ?? [:]
         let output = content["outputTranscription"] as? [String: Any] ?? [:]
-        var result = Message()
+        var result = PCMConversationMessage()
         result.setupComplete = root["setupComplete"] is [String: Any]
         result.input = input["text"] as? String
         result.output = output["text"] as? String

@@ -1,6 +1,6 @@
 # 🤖 KaiwaKit for Android
 
-Native Kotlin voice conversations with **OpenAI Realtime** and **Gemini Live**.
+Native Kotlin voice conversations with **OpenAI Realtime**, **Gemini Live**, and **Grok Speech to Speech**.
 The SDK and Jetpack Compose sample build independently of the Swift package.
 
 ## 📦 Library
@@ -10,13 +10,13 @@ integration guidance live in [Dokka](https://shogo4405.github.io/KaiwaKit/androi
 generated automatically from version tags.
 
 - Android 10 / API 29+.
-- OpenAI uses WebRTC; Gemini uses HaishinKit.kt's libdatachannel WebSocket.
+- OpenAI uses WebRTC. Gemini and Grok use WebSocket.
 - HaishinKit.kt 0.21.2 provides `RtcDuplexSession` and `RtcWebSocket`.
 
 ## 🖼️ Sample
 
 1. Open `android/` in Android Studio and select the `app` run configuration.
-2. Choose OpenAI or Gemini, then enter an API key or a backend-issued short-lived token.
+2. Choose OpenAI, Gemini, or Grok, then enter an API key or a backend-issued short-lived token.
 3. For Gemini, choose a Live model available to your account.
 4. Start the conversation and grant microphone permission. Use **Mute** or **Stop** as needed.
 

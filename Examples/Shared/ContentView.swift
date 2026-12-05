@@ -85,7 +85,7 @@ struct ContentView: View {
                 .accessibilityLabel("API settings")
                 .disabled(model.active)
             }
-            Text("Talk with OpenAI or Gemini. Responses use an AI-generated voice.")
+            Text("Talk with OpenAI, Gemini, or Grok. Responses use an AI-generated voice.")
                 .foregroundStyle(secondaryText)
         }
     }
@@ -104,6 +104,14 @@ struct ContentView: View {
                 .pickerStyle(.segmented)
                 .disabled(model.active)
             }
+        }
+    }
+
+    private func apiKeysURL(for provider: ConversationProvider) -> URL {
+        switch provider {
+        case .openAI: URL(string: "https://platform.openai.com/api-keys")!
+        case .gemini: URL(string: "https://aistudio.google.com/apikey")!
+        case .grok: URL(string: "https://console.x.ai/")!
         }
     }
 
@@ -146,9 +154,7 @@ struct ContentView: View {
             Text("Credentials stay in memory. Provider API usage charges apply.")
                 .font(.footnote)
                 .foregroundStyle(secondaryText)
-            Link("Open \(provider.name) API keys", destination: provider == .openAI
-                 ? URL(string: "https://platform.openai.com/api-keys")!
-                 : URL(string: "https://aistudio.google.com/apikey")!)
+            Link("Open \(provider.name) API keys", destination: apiKeysURL(for: provider))
                 .disabled(model.active)
             if provider == .openAI {
                 DisclosureGroup("About ChatGPT sign-in") {

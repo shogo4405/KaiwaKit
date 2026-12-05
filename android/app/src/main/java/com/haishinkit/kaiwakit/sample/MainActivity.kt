@@ -302,10 +302,10 @@ class MainActivity : ComponentActivity() {
                                         Intent(
                                             Intent.ACTION_VIEW,
                                             (
-                                                if (provider == ConversationProvider.OPENAI) {
-                                                    "https://platform.openai.com/api-keys"
-                                                } else {
-                                                    "https://aistudio.google.com/apikey"
+                                                when (provider) {
+                                                    ConversationProvider.OPENAI -> "https://platform.openai.com/api-keys"
+                                                    ConversationProvider.GEMINI -> "https://aistudio.google.com/apikey"
+                                                    ConversationProvider.GROK -> "https://console.x.ai/"
                                                 }
                                             ).toUri(),
                                         ),

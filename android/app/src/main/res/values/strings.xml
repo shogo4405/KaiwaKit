@@ -26,7 +26,7 @@
     <string name="end">End conversation</string>
     <string name="transcript">Transcript</string>
     <string name="transcript_placeholder">Your conversation will appear here.</string>
-    <string name="intro_android">Use headphones to talk with OpenAI or Gemini. Calls end when you leave this screen.</string>
+    <string name="intro_android">Use headphones to talk with OpenAI, Gemini, or Grok. Calls end when you leave this screen.</string>
     <string name="ready">Ready</string>
     <string name="connecting_to">Connecting to %1$s…</string>
     <string name="connected_to">Connected to %1$s</string>

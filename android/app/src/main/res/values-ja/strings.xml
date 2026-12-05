@@ -26,7 +26,7 @@
     <string name="end">会話を終了</string>
     <string name="transcript">文字起こし</string>
     <string name="transcript_placeholder">会話の文字起こしがここに表示されます。</string>
-    <string name="intro_android">ヘッドホンを使って OpenAI や Gemini と会話できます。この画面を離れると通話は終了します。</string>
+    <string name="intro_android">ヘッドホンを使って OpenAI、Gemini、Grok と会話できます。この画面を離れると通話は終了します。</string>
     <string name="ready">待機中</string>
     <string name="connecting_to">%1$s に接続中…</string>
     <string name="connected_to">%1$s に接続済み</string>

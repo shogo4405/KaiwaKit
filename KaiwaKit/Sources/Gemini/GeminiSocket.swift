@@ -15,7 +15,10 @@ final class URLSessionGeminiSocket: GeminiSocket, @unchecked Sendable {
     private var closed = false
 
     func open(_ url: URL) async throws {
-        let socket = session.webSocketTask(with: url)
+        try await open(URLRequest(url: url))
+    }
+    func open(_ request: URLRequest) async throws {
+        let socket = session.webSocketTask(with: request)
         socket.maximumMessageSize = 1024 * 1024
         guard store(socket) else { socket.cancel(); throw ConversationError.closed }
         socket.resume()

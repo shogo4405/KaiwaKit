@@ -115,6 +115,8 @@ final class ContentViewModel: ObservableObject {
                     current = OpenAIConversationSession(configuration: RealtimeSessionConfiguration(
                         apiKey: selectedKind == .apiKey ? value : nil,
                         clientSecret: selectedKind == .shortLivedToken ? value : nil))
+                case .grok:
+                    current = GrokConversationSession(configuration: GrokSessionConfiguration(credential: value))
                 case .gemini:
                     current = GeminiConversationSession(configuration: GeminiSessionConfiguration(
                         credential: selectedKind == .apiKey ? .apiKey(value) : .ephemeralToken(value), model: selectedModel))

@@ -12,11 +12,11 @@
 
 **KaiwaKit は、AI 音声アプリのために、すべて AI で開発したライブラリです。**
 
-HaishinKit を基盤に、**OpenAI Realtime** と **Gemini Live** を使ったリアルタイム音声会話を実装できる、Swift と Kotlin のネイティブライブラリです。
+HaishinKit を基盤に、**OpenAI Realtime**、**Gemini Live**、**Grok Speech to Speech** を使ったリアルタイム音声会話を実装できる、Swift と Kotlin のネイティブライブラリです。
 
 ## ✨ 主な機能
 
-- OpenAI には WebRTC、Gemini には WebSocket で接続できます。
+- OpenAI には WebRTC、Gemini と Grok には WebSocket で接続できます。
 - 共通の会話 API で、接続の開始・終了、ミュート、文字起こし、割り込みを扱えます。
 - マイク入力と AI の音声再生を同時に行えます。必要に応じて OpenAI の低レベルイベントも利用できます。
 
@@ -64,7 +64,7 @@ Android 10（API 29）以降が必要です。Android 版と Apple 版はそれ�
 
 Apple Silicon 版のアプリは [GitHub Releases](https://github.com/shogo4405/KaiwaKit/releases) からダウンロードできます。開発版は [macOS ビルド](https://github.com/shogo4405/KaiwaKit/actions/workflows/macos.yml) の **KaiwaKit-macOS-arm64** アーティファクトとして入手できます。
 
-歯車アイコンから API 設定を開き、OpenAI または Gemini を設定します。API キーは設定画面で接続を確認し、会話画面でサービスを選びます。短期認証情報は通話開始時に確認します。表示はシステム言語に合わせて日本語または英語に切り替わります。
+歯車アイコンから API 設定を開き、OpenAI、Gemini、Grok のいずれかを設定します。API キーは設定画面で接続を確認し、会話画面でサービスを選びます。短期認証情報は通話開始時に確認します。表示はシステム言語に合わせて日本語または英語に切り替わります。クライアントアプリで Grok を使う場合は、バックエンドで発行した [xAI の短期トークン](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens) を使います。
 
 ![日本語のダークモードで表示した KaiwaKit macOS の会話画面](docs/images/macos-conversation-ja.png)
 
