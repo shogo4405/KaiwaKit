@@ -23,7 +23,7 @@
 "End conversation" = "会話を終了";
 "Transcript" = "文字起こし";
 "Your conversation will appear here." = "会話の文字起こしがここに表示されます。";
-"Talk with OpenAI or Gemini. Responses use an AI-generated voice." = "OpenAI や Gemini と会話できます。応答には AI 生成の音声を使います。";
+"Talk with OpenAI, Gemini, Grok, or ElevenLabs. Responses use an AI-generated voice." = "OpenAI、Gemini、Grok、ElevenLabs と会話できます。応答には AI 生成の音声を使います。";
 "Disconnected" = "未接続";
 "Connecting…" = "接続中…";
 "Disconnecting…" = "切断中…";
@@ -34,3 +34,7 @@
 "About ChatGPT sign-in" = "ChatGPT ログインについて";
 "ChatGPT sign-in is documented for the Responses API. This sample uses an API key or a short-lived credential for Realtime." = "ChatGPT ログインの公式手順は Responses API 向けです。このサンプルでは、Realtime への接続に API キーまたは短期認証情報を使います。";
 "A connection check opens a brief session with the microphone muted." = "接続確認では、マイクをミュートした状態で短時間のセッションを開きます。";
+
+"Public agent ID" = "公開エージェント ID";
+"Signed WebSocket URL" = "署名付き WebSocket URL";
+"Open ElevenLabs Agents" = "ElevenLabs Agents を開く";

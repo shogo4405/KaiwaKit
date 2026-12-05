@@ -26,7 +26,7 @@
     <string name="end">会話を終了</string>
     <string name="transcript">文字起こし</string>
     <string name="transcript_placeholder">会話の文字起こしがここに表示されます。</string>
-    <string name="intro_android">ヘッドホンを使って OpenAI や Gemini と会話できます。この画面を離れると通話は終了します。</string>
+    <string name="intro_android">ヘッドホンを使って OpenAI、Gemini、Grok、ElevenLabs と会話できます。この画面を離れると通話は終了します。</string>
     <string name="ready">待機中</string>
     <string name="connecting_to">%1$s に接続中…</string>
     <string name="connected_to">%1$s に接続済み</string>
@@ -44,4 +44,8 @@
     <string name="sign_in_about">ChatGPT ログインについて</string>
     <string name="sign_in_info">ChatGPT ログインの公式手順は Responses API 向けです。このサンプルでは、Realtime への接続に API キーまたは短期認証情報を使います。</string>
     <string name="muted_check_info">接続確認では、マイクをミュートした状態で短時間のセッションを開きます。</string>
+    <string name="public_agent_id">公開エージェント ID</string>
+    <string name="signed_websocket_url">署名付き WebSocket URL</string>
+    <string name="elevenlabs_credential_help">公開エージェント ID またはバックエンドで発行した署名付き URL を使用します。</string>
+    <string name="open_elevenlabs_agents">ElevenLabs Agents を開く</string>
 </resources>

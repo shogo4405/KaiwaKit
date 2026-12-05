@@ -1,10 +1,10 @@
 # Module kaiwakit
 
-Native Kotlin APIs for OpenAI Realtime and Gemini Live voice conversations.
+Native Kotlin APIs for OpenAI Realtime, Gemini Live, Grok Speech to Speech, and ElevenLabs Agents.
 
 Use `ConversationSession` for a shared connection lifecycle, microphone mute,
 transcripts, and interruption events. `OpenAIConversationSession` uses WebRTC;
-`GeminiConversationSession` uses HaishinKit.kt's libdatachannel WebSocket.
+`GeminiConversationSession`, `GrokConversationSession`, and `ElevenLabsConversationSession` use WebSocket.
 The host application grants microphone permission and configures audio routing.
 Create a new session for each call and close it when the call ends.
 
@@ -13,7 +13,7 @@ streams for applications that manage their own audio pipeline.
 
 ## Shared SDK API
 
-`OpenAIConversationSession` and `GeminiConversationSession` implement
+`OpenAIConversationSession`, `GeminiConversationSession`, `GrokConversationSession`, and `ElevenLabsConversationSession` implement
 `ConversationSession`. They own capture/playback; the host owns permission and
 audio routing. Subscribe to `events` and `failure` before connecting. Transcript
 text is cumulative for each segment; show `isFinal` events for completed text.
@@ -31,6 +31,22 @@ session.close()
 
 Create a fresh session per call. Use `OpenAIConversationSession(context,
 RealtimeSessionConfiguration(...))` for OpenAI with the same lifecycle.
+
+For Grok, fetch an [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens)
+from your backend for each call. An interruption clears queued audio locally.
+Grok may retain the full response in the provider-side conversation history.
+
+```kotlin
+val session: ConversationSession = GrokConversationSession(
+    context,
+    GrokSessionConfiguration(credentialProvider = { backend.fetchGrokEphemeralToken() }),
+)
+```
+
+For ElevenLabs, use a public agent ID or a backend-issued signed WebSocket URL
+with `ElevenLabsConversationSession`. Configure the agent for 16 kHz PCM input and
+PCM output, and enable user transcript and agent response events for captions. Agent response
+transcripts can include generated words still queued when playback is interrupted.
 
 ## Lower-level OpenAI SDK usage
 

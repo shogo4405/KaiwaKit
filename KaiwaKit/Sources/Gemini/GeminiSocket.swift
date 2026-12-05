@@ -15,7 +15,10 @@ final class URLSessionGeminiSocket: GeminiSocket, @unchecked Sendable {
     private var closed = false
 
     func open(_ url: URL) async throws {
-        let socket = session.webSocketTask(with: url)
+        try await open(URLRequest(url: url))
+    }
+    func open(_ request: URLRequest) async throws {
+        let socket = session.webSocketTask(with: request)
         socket.maximumMessageSize = 1024 * 1024
         guard store(socket) else { socket.cancel(); throw ConversationError.closed }
         socket.resume()
@@ -23,13 +26,19 @@ final class URLSessionGeminiSocket: GeminiSocket, @unchecked Sendable {
     func send(_ text: String) async throws {
         guard let socket = current() else { throw ConversationError.closed }
         do { try await withTaskCancellationHandler { try await socket.send(.string(text)) } onCancel: { self.close() } }
-        catch { throw ConversationError.connection } // Do not expose authenticated URLs in NSError messages.
+        catch {
+            if socket.closeCode == .normalClosure { throw ConversationError.closed }
+            throw ConversationError.connection // Do not expose authenticated URLs in NSError messages.
+        }
     }
     func receive() async throws -> String {
         guard let socket = current() else { throw ConversationError.closed }
         let message: URLSessionWebSocketTask.Message
         do { message = try await withTaskCancellationHandler { try await socket.receive() } onCancel: { self.close() } }
-        catch { throw ConversationError.connection }
+        catch {
+            if socket.closeCode == .normalClosure { throw ConversationError.closed }
+            throw ConversationError.connection
+        }
         switch message {
         case .string(let text): return text
         case .data(let data):

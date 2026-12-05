@@ -11,7 +11,8 @@ final class ContentViewModel: ObservableObject {
         case apiKey, shortLivedToken
         var id: String { rawValue }
         func label(_ provider: ConversationProvider) -> LocalizedStringKey {
-            self == .apiKey ? "API key (local development)" : (provider == .openAI ? "Realtime client secret" : "Ephemeral token")
+            if provider == .elevenLabs { return self == .apiKey ? "Public agent ID" : "Signed WebSocket URL" }
+            return self == .apiKey ? "API key (local development)" : (provider == .openAI ? "Realtime client secret" : "Ephemeral token")
         }
     }
     @Published private(set) var state: ConversationState = .idle
@@ -115,6 +116,17 @@ final class ContentViewModel: ObservableObject {
                     current = OpenAIConversationSession(configuration: RealtimeSessionConfiguration(
                         apiKey: selectedKind == .apiKey ? value : nil,
                         clientSecret: selectedKind == .shortLivedToken ? value : nil))
+                case .grok:
+                    current = GrokConversationSession(configuration: GrokSessionConfiguration(credential: value))
+                case .elevenLabs:
+                    let credential: ElevenLabsCredential
+                    if selectedKind == .apiKey {
+                        credential = .agentID(value)
+                    } else {
+                        guard let url = URL(string: value) else { throw URLError(.badURL) }
+                        credential = .signedURL(url)
+                    }
+                    current = ElevenLabsConversationSession(credential: credential)
                 case .gemini:
                     current = GeminiConversationSession(configuration: GeminiSessionConfiguration(
                         credential: selectedKind == .apiKey ? .apiKey(value) : .ephemeralToken(value), model: selectedModel))

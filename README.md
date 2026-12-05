@@ -12,11 +12,13 @@
 
 **Built entirely with AI, for AI voice applications.**
 
-Native Swift and Kotlin libraries for real-time voice conversations with **OpenAI Realtime** and **Gemini Live**, built on HaishinKit.
+Native Swift and Kotlin libraries for real-time voice conversations with **OpenAI Realtime**, **Gemini Live**, **Grok Speech to Speech**, and **ElevenLabs Agents**, built on HaishinKit.
+
+Grok and ElevenLabs are available on the development branch. The published 1.1.0 packages and sample release include OpenAI and Gemini.
 
 ## ✨ Features
 
-- OpenAI over WebRTC and Gemini over WebSocket.
+- OpenAI over WebRTC, with Gemini, Grok, and ElevenLabs over WebSocket.
 - A shared conversation API for connection lifecycle, mute, transcripts, and interruptions.
 - Full-duplex microphone capture and AI audio playback, with lower-level OpenAI events available when needed.
 
@@ -67,7 +69,7 @@ and the [changelog](CHANGELOG.md) for release and migration notes.
 
 Download the Apple Silicon app from [GitHub Releases](https://github.com/shogo4405/KaiwaKit/releases). Development snapshots are also available as the **KaiwaKit-macOS-arm64** artifact in [macOS builds](https://github.com/shogo4405/KaiwaKit/actions/workflows/macos.yml).
 
-Open API settings from the gear icon to configure OpenAI or Gemini. Check the connection when using an API key, then select a service on the conversation screen. Short-lived credentials are checked when the call starts. The sample follows the system language (Japanese or English).
+Open API settings from the gear icon to configure OpenAI, Gemini, Grok, or ElevenLabs. Check the connection when using an API key, then select a service on the conversation screen. Short-lived credentials are checked when the call starts. The sample follows the system language (Japanese or English). For Grok in a client app, use an [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens) issued by your backend. For ElevenLabs, use a public agent ID or a backend-issued signed WebSocket URL. The agent must use 16 kHz PCM input and PCM output.
 
 ![KaiwaKit macOS conversation screen in dark mode](docs/images/macos-conversation-en.png)
 

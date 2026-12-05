@@ -16,11 +16,20 @@ final class AppleGeminiAudio: GeminiAudio {
     private let player = AVAudioPlayerNode()
     private var capture: CaptureConverter?
     private var continuation: AsyncThrowingStream<Data, any Error>.Continuation?
+    private static let maxQueuedFrames = 120_000
     private var queuedFrames = 0
+    var hasPendingPlayback: Bool { queuedFrames > 0 }
     private var generation = 0
     private var tapped = false
     private var enabled = true
-    private let playbackFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24_000, channels: 1, interleaved: false)!
+    private var playbackFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24_000, channels: 1, interleaved: false)!
+
+    func setPlaybackSampleRate(_ rate: Double) throws {
+        guard !tapped, let format = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false
+        ) else { throw ConversationError.audio }
+        playbackFormat = format
+    }
 
     func start() throws -> AsyncThrowingStream<Data, any Error> {
         let input = engine.inputNode
@@ -50,7 +59,7 @@ final class AppleGeminiAudio: GeminiAudio {
         guard bytes.count % 2 == 0 else { throw ConversationError.protocolMessage }
         let frames = bytes.count / 2
         guard frames > 0 else { return }
-        guard queuedFrames + frames <= 120_000,
+        guard queuedFrames + frames <= Self.maxQueuedFrames,
               let buffer = AVAudioPCMBuffer(pcmFormat: playbackFormat, frameCapacity: AVAudioFrameCount(frames)),
               let samples = buffer.floatChannelData?[0] else { throw ConversationError.overflow }
         buffer.frameLength = AVAudioFrameCount(frames)
@@ -76,14 +85,27 @@ final class AppleGeminiAudio: GeminiAudio {
         if engine.isRunning { player.play() }
     }
     func setMicrophoneEnabled(_ enabled: Bool) { self.enabled = enabled; capture?.setEnabled(enabled) }
-    func close() {
+    func drainPlayback() async {
+        stopCapture()
+        let queuedDuration = Double(queuedFrames) / playbackFormat.sampleRate
+        let deadline = ProcessInfo.processInfo.systemUptime + queuedDuration + 1
+        while hasPendingPlayback && !Task.isCancelled && ProcessInfo.processInfo.systemUptime < deadline {
+            try? await Task.sleep(nanoseconds: 20_000_000)
+        }
+    }
+
+    private func stopCapture() {
         continuation?.finish()
         continuation = nil
         if tapped { engine.inputNode.removeTap(onBus: 0); tapped = false }
+        capture = nil
+    }
+
+    func close() {
+        stopCapture()
         interrupt()
         engine.stop()
         player.stop()
-        capture = nil
     }
 }
 

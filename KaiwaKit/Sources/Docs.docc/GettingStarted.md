@@ -4,8 +4,8 @@ Create a voice session and manage its audio and event lifecycle.
 
 ## Overview
 
-KaiwaKit provides native Apple APIs for OpenAI Realtime and Gemini Live. Choose
-``OpenAIConversationSession`` or ``GeminiConversationSession`` and keep application
+KaiwaKit provides native Apple APIs for OpenAI Realtime, Gemini Live, Grok
+Speech to Speech, and ElevenLabs Agents. Choose a provider session and keep application
 code on the shared ``ConversationSession`` interface. These APIs run on the main
 actor and own microphone capture, response playback, and their connection.
 
@@ -43,13 +43,36 @@ let session: any ConversationSession = GeminiConversationSession(
 For OpenAI, use `OpenAIConversationSession(configuration:)` instead, passing a
 `RealtimeSessionConfiguration(clientSecret:)`. Create a new session for each call.
 
+For Grok, use a fresh [xAI ephemeral token](https://docs.x.ai/developers/model-capabilities/audio/ephemeral-tokens)
+from your backend. The default voice model is `grok-voice-latest`. Interrupting
+playback clears queued audio locally. Grok may retain the full response in the
+provider-side conversation history.
+
+```swift
+let session: any ConversationSession = GrokConversationSession(
+    configuration: GrokSessionConfiguration(credential: token)
+)
+```
+
+For ElevenLabs, use a public agent ID or a [signed WebSocket URL](https://elevenlabs.io/docs/api-reference/conversations/get-signed-url)
+issued by your backend for a private agent. Configure the agent to use 16 kHz PCM
+input and PCM output, and enable user transcript and agent response events for captions. Agent response
+transcripts report generated text. An interrupted response can include words that
+were still queued for playback.
+
+```swift
+let session: any ConversationSession = ElevenLabsConversationSession(
+    credential: .signedURL(signedURL)
+)
+```
+
 ### Consume events and manage the call
 
 Subscribe to ``ConversationSession/events`` before calling
 ``ConversationSession/connect()``. Each ``ConversationEvent`` transcript contains
 cumulative text for its current segment. Its `isFinal` value marks completion.
 Interruption events indicate that the assistant's response was interrupted;
-Gemini discards queued response audio when this happens.
+Gemini, Grok, and ElevenLabs discard queued response audio when this happens.
 
 ```swift
 let events = session.events

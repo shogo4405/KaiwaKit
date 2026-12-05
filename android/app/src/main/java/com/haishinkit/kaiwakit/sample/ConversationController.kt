@@ -11,11 +11,16 @@ import com.haishinkit.kaiwakit.RealtimeSessionConfiguration
 import com.haishinkit.kaiwakit.conversation.ConversationEvent
 import com.haishinkit.kaiwakit.conversation.ConversationProvider
 import com.haishinkit.kaiwakit.conversation.ConversationSession
+import com.haishinkit.kaiwakit.conversation.ConversationState
 import com.haishinkit.kaiwakit.conversation.OpenAIConversationSession
 import com.haishinkit.kaiwakit.conversation.Speaker
+import com.haishinkit.kaiwakit.elevenlabs.ElevenLabsConversationSession
+import com.haishinkit.kaiwakit.elevenlabs.ElevenLabsCredential
 import com.haishinkit.kaiwakit.gemini.GeminiConversationSession
 import com.haishinkit.kaiwakit.gemini.GeminiCredentialKind
 import com.haishinkit.kaiwakit.gemini.GeminiSessionConfiguration
+import com.haishinkit.kaiwakit.grok.GrokConversationSession
+import com.haishinkit.kaiwakit.grok.GrokSessionConfiguration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -23,10 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -81,6 +84,17 @@ internal class ConversationController(private val context: Context) {
                                         }
                                     }),
                                 )
+                            ConversationProvider.ELEVEN_LABS ->
+                                ElevenLabsConversationSession(
+                                    context,
+                                    if (credentialKind == CredentialKind.API_KEY) {
+                                        ElevenLabsCredential.AgentId(credential)
+                                    } else {
+                                        ElevenLabsCredential.SignedUrl(credential)
+                                    },
+                                )
+                            ConversationProvider.GROK ->
+                                GrokConversationSession(context, GrokSessionConfiguration(credentialProvider = { credential }))
                             ConversationProvider.GEMINI ->
                                 GeminiConversationSession(
                                     context,
@@ -104,23 +118,26 @@ internal class ConversationController(private val context: Context) {
                         onChecked(true)
                     } else {
                         coroutineScope {
-                            launch {
-                                conversation.events.collect { event ->
-                                    if (event is ConversationEvent.Transcript && event.isFinal) {
-                                        val role =
-                                            if (event.speaker == Speaker.USER) {
-                                                context.getString(R.string.you)
-                                            } else {
-                                                provider.displayName
-                                            }
-                                        transcript = (transcript + "$role: ${event.text}\n\n").takeLast(32_000)
+                            val transcriptJob =
+                                launch {
+                                    conversation.events.collect { event ->
+                                        if (event is ConversationEvent.Transcript && event.isFinal) {
+                                            val role =
+                                                if (event.speaker == Speaker.USER) {
+                                                    context.getString(R.string.you)
+                                                } else {
+                                                    provider.displayName
+                                                }
+                                            transcript = (transcript + "$role: ${event.text}\n\n").takeLast(32_000)
+                                        }
                                     }
                                 }
-                            }
-                            launch { throw conversation.failure.filterNotNull().first() }
                             conversation.connect()
                             status = context.getString(R.string.connected_to, provider.displayName)
-                            awaitCancellation()
+                            conversation.state.first { it == ConversationState.CLOSED }
+                            conversation.failure.value?.let { throw it }
+                            transcriptJob.cancel()
+                            status = context.getString(R.string.stopped)
                         }
                     }
                 } catch (_: CancellationException) {
