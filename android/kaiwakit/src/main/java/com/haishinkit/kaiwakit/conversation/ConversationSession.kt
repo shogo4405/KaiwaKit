@@ -20,7 +20,7 @@ interface ConversationSession {
 
 enum class ConversationState { IDLE, CONNECTING, CONNECTED, CLOSING, CLOSED }
 
-enum class ConversationProvider(val displayName: String) { OPENAI("OpenAI"), GEMINI("Gemini"), GROK("Grok") }
+enum class ConversationProvider(val displayName: String) { OPENAI("OpenAI"), GEMINI("Gemini"), GROK("Grok"), ELEVEN_LABS("ElevenLabs") }
 
 enum class Speaker { USER, ASSISTANT }
 

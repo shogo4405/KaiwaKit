@@ -20,7 +20,14 @@ final class AppleGeminiAudio: GeminiAudio {
     private var generation = 0
     private var tapped = false
     private var enabled = true
-    private let playbackFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24_000, channels: 1, interleaved: false)!
+    private var playbackFormat = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: 24_000, channels: 1, interleaved: false)!
+
+    func setPlaybackSampleRate(_ rate: Double) throws {
+        guard !tapped, let format = AVAudioFormat(
+            commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 1, interleaved: false
+        ) else { throw ConversationError.audio }
+        playbackFormat = format
+    }
 
     func start() throws -> AsyncThrowingStream<Data, any Error> {
         let input = engine.inputNode

@@ -32,7 +32,10 @@ final class URLSessionGeminiSocket: GeminiSocket, @unchecked Sendable {
         guard let socket = current() else { throw ConversationError.closed }
         let message: URLSessionWebSocketTask.Message
         do { message = try await withTaskCancellationHandler { try await socket.receive() } onCancel: { self.close() } }
-        catch { throw ConversationError.connection }
+        catch {
+            if socket.closeCode == .normalClosure { throw ConversationError.closed }
+            throw ConversationError.connection
+        }
         switch message {
         case .string(let text): return text
         case .data(let data):

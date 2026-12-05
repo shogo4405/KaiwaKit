@@ -1,10 +1,10 @@
 # Module kaiwakit
 
-Native Kotlin APIs for OpenAI Realtime, Gemini Live, and Grok Speech to Speech.
+Native Kotlin APIs for OpenAI Realtime, Gemini Live, Grok Speech to Speech, and ElevenLabs Agents.
 
 Use `ConversationSession` for a shared connection lifecycle, microphone mute,
 transcripts, and interruption events. `OpenAIConversationSession` uses WebRTC;
-`GeminiConversationSession` and `GrokConversationSession` use WebSocket.
+`GeminiConversationSession`, `GrokConversationSession`, and `ElevenLabsConversationSession` use WebSocket.
 The host application grants microphone permission and configures audio routing.
 Create a new session for each call and close it when the call ends.
 
@@ -13,7 +13,7 @@ streams for applications that manage their own audio pipeline.
 
 ## Shared SDK API
 
-`OpenAIConversationSession`, `GeminiConversationSession`, and `GrokConversationSession` implement
+`OpenAIConversationSession`, `GeminiConversationSession`, `GrokConversationSession`, and `ElevenLabsConversationSession` implement
 `ConversationSession`. They own capture/playback; the host owns permission and
 audio routing. Subscribe to `events` and `failure` before connecting. Transcript
 text is cumulative for each segment; show `isFinal` events for completed text.
@@ -41,6 +41,10 @@ val session: ConversationSession = GrokConversationSession(
     GrokSessionConfiguration(credentialProvider = { backend.fetchGrokEphemeralToken() }),
 )
 ```
+
+For ElevenLabs, use a public agent ID or a backend-issued signed WebSocket URL
+with `ElevenLabsConversationSession`. Configure the agent for 16 kHz PCM input and
+PCM output, and enable user transcript and agent response events for captions.
 
 ## Lower-level OpenAI SDK usage
 

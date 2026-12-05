@@ -214,19 +214,23 @@ class MainActivity : ComponentActivity() {
                 if (settingsOpen) {
                     SamplePanel(R.string.connection.localized()) {
                         Text(R.string.service.localized(), style = MaterialTheme.typography.labelLarge)
-                        Row(Modifier.selectableGroup()) {
-                            ConversationProvider.entries.forEach { choice ->
-                                Row(
-                                    Modifier.weight(1f).heightIn(min = 48.dp).selectable(
-                                        selected = provider == choice,
-                                        enabled = !conversation.active,
-                                        role = Role.RadioButton,
-                                        onClick = { settingsProvider = choice },
-                                    ),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    RadioButton(selected = provider == choice, onClick = null, enabled = !conversation.active)
-                                    Text(choice.displayName)
+                        Column(Modifier.selectableGroup()) {
+                            ConversationProvider.entries.chunked(2).forEach { choices ->
+                                Row {
+                                    choices.forEach { choice ->
+                                        Row(
+                                            Modifier.weight(1f).heightIn(min = 48.dp).selectable(
+                                                selected = provider == choice,
+                                                enabled = !conversation.active,
+                                                role = Role.RadioButton,
+                                                onClick = { settingsProvider = choice },
+                                            ),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            RadioButton(selected = provider == choice, onClick = null, enabled = !conversation.active)
+                                            Text(choice.displayName)
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -266,7 +270,7 @@ class MainActivity : ComponentActivity() {
                             onValueChange = { update(entry.copy(credential = it)) },
                             label = {
                                 Text(
-                                    if (credentialKind == CredentialKind.API_KEY) {
+                                    if (provider != ConversationProvider.ELEVEN_LABS && credentialKind == CredentialKind.API_KEY) {
                                         R.string.provider_key.localized(
                                             provider.displayName,
                                         )
@@ -277,10 +281,10 @@ class MainActivity : ComponentActivity() {
                             },
                             supportingText = {
                                 Text(
-                                    if (credentialKind == CredentialKind.API_KEY) {
-                                        R.string.key_help.localized(provider.displayName)
-                                    } else {
-                                        R.string.secret_help.localized()
+                                    when {
+                                        provider == ConversationProvider.ELEVEN_LABS -> R.string.elevenlabs_credential_help.localized()
+                                        credentialKind == CredentialKind.API_KEY -> R.string.key_help.localized(provider.displayName)
+                                        else -> R.string.secret_help.localized()
                                     },
                                 )
                             },
@@ -306,6 +310,7 @@ class MainActivity : ComponentActivity() {
                                                     ConversationProvider.OPENAI -> "https://platform.openai.com/api-keys"
                                                     ConversationProvider.GEMINI -> "https://aistudio.google.com/apikey"
                                                     ConversationProvider.GROK -> "https://console.x.ai/"
+                                                    ConversationProvider.ELEVEN_LABS -> "https://elevenlabs.io/app/agents"
                                                 }
                                             ).toUri(),
                                         ),
@@ -315,7 +320,15 @@ class MainActivity : ComponentActivity() {
                                     browserUnavailable = true
                                 }
                             },
-                        ) { Text(R.string.open_api_keys.localized(provider.displayName)) }
+                        ) {
+                            Text(
+                                if (provider == ConversationProvider.ELEVEN_LABS) {
+                                    R.string.open_elevenlabs_agents.localized()
+                                } else {
+                                    R.string.open_api_keys.localized(provider.displayName)
+                                },
+                            )
+                        }
                         if (browserUnavailable) {
                             Text(R.string.browser_unavailable.localized())
                         }

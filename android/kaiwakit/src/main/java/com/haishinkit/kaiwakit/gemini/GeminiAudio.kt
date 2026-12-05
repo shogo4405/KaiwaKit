@@ -32,7 +32,7 @@ internal interface GeminiAudio {
     fun close()
 }
 
-/** PCM capture is 16 kHz mono; playback is 24 kHz mono. No received audio enters capture. */
+/** PCM capture is 16 kHz mono; playback defaults to 24 kHz mono. No received audio enters capture. */
 internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
     private val capture = Channel<ByteArray>(64)
     private val playback = Channel<Chunk>(64)
@@ -41,6 +41,12 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
     private var track: AudioTrack? = null
     private var generation = 0
     private var pendingBytes = 0
+    private var playbackSampleRate = 24_000
+
+    fun setPlaybackSampleRate(sampleRate: Int) {
+        check(track == null)
+        playbackSampleRate = sampleRate
+    }
 
     @Volatile private var enabled = true
 
@@ -53,7 +59,7 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
             "Microphone permission is required"
         }
         val minimumInput = AudioRecord.getMinBufferSize(16_000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val minimumOutput = AudioTrack.getMinBufferSize(24_000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val minimumOutput = AudioTrack.getMinBufferSize(playbackSampleRate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
         recorder =
             AudioRecord.Builder().setAudioSource(MediaRecorder.AudioSource.VOICE_COMMUNICATION)
                 .setAudioFormat(
@@ -67,7 +73,7 @@ internal class AndroidGeminiAudio(private val context: Context) : GeminiAudio {
                     .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
             )
                 .setAudioFormat(
-                    AudioFormat.Builder().setSampleRate(24_000).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    AudioFormat.Builder().setSampleRate(playbackSampleRate).setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                         .setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build(),
                 )
                 .setBufferSizeInBytes(maxOf(9600, minimumOutput))

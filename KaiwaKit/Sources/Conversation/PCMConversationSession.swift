@@ -7,6 +7,7 @@ final class PCMConversationSession: ConversationSession {
     private let open: () async throws -> Void
     private let setup: () throws -> String
     private let encodeAudio: (Data) throws -> String
+    private let configurePlayback: (Int) throws -> Void
     private let decode: (String) throws -> PCMConversationMessage
     private let socket: any GeminiSocket
     private let audio: any GeminiAudio
@@ -23,7 +24,8 @@ final class PCMConversationSession: ConversationSession {
         open: @escaping () async throws -> Void,
         setup: @escaping () throws -> String,
         encodeAudio: @escaping (Data) throws -> String,
-        decode: @escaping (String) throws -> PCMConversationMessage
+        decode: @escaping (String) throws -> PCMConversationMessage,
+        configurePlayback: @escaping (Int) throws -> Void = { _ in }
     ) {
         self.socket = socket
         self.audio = audio
@@ -31,6 +33,7 @@ final class PCMConversationSession: ConversationSession {
         self.setup = setup
         self.encodeAudio = encodeAudio
         self.decode = decode
+        self.configurePlayback = configurePlayback
     }
 
     func connect() async throws {
@@ -46,7 +49,13 @@ final class PCMConversationSession: ConversationSession {
                     while !Task.isCancelled {
                         let message = try decode(await socket.receive())
                         guard state == .connecting || state == .connected else { return }
-                        if message.setupComplete { ready?.yield(true); ready?.finish() }
+                        if let reply = message.reply { try await socket.send(reply) }
+                        guard state == .connecting || state == .connected else { return }
+                        if message.setupComplete && state == .connecting {
+                            if let sampleRate = message.playbackSampleRate { try configurePlayback(sampleRate) }
+                            ready?.yield(true)
+                            ready?.finish()
+                        }
                         if state == .connecting {
                             guard pendingMessages.count < 64 else { throw ConversationError.overflow }
                             pendingMessages.append(message)
@@ -54,6 +63,10 @@ final class PCMConversationSession: ConversationSession {
                     }
                 } catch {
                     guard !Task.isCancelled, state != .closed else { return }
+                    if state == .connected, let reason = error as? ConversationError, reason == .closed {
+                        await close()
+                        return
+                    }
                     ready?.finish(throwing: error)
                     output.finish(error)
                     await close()
@@ -123,6 +136,8 @@ final class PCMConversationSession: ConversationSession {
 
 struct PCMConversationMessage: Sendable {
     var setupComplete = false
+    var playbackSampleRate: Int?
+    var reply: String?
     var audio: [Data] = []
     var input: String?
     var output: String?

@@ -1,12 +1,12 @@
 # ``KaiwaKit``
 
-Build native voice conversations with OpenAI Realtime, Gemini Live, and Grok Speech to Speech.
+Build native voice conversations with OpenAI Realtime, Gemini Live, Grok Speech to Speech, and ElevenLabs Agents.
 
 ## Overview
 
 Use ``ConversationSession`` for a common connection lifecycle, microphone mute,
 transcripts, and interruption events. ``OpenAIConversationSession`` connects over
-WebRTC. ``GeminiConversationSession`` and ``GrokConversationSession`` connect over WebSocket. The sessions own their
+WebRTC. ``GeminiConversationSession``, ``GrokConversationSession``, and ``ElevenLabsConversationSession`` connect over WebSocket. The sessions own their
 microphone capture and response playback. The host application grants microphone
 permission and configures its audio route. Subscribe to events before connecting,
 create a new session for each call, and close it when the call ends.
@@ -61,3 +61,8 @@ Sessions do not automatically reconnect.
 
 - ``GrokConversationSession``
 - ``GrokSessionConfiguration``
+
+### ElevenLabs Agents
+
+- ``ElevenLabsConversationSession``
+- ``ElevenLabsCredential``

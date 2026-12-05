@@ -85,7 +85,7 @@ struct ContentView: View {
                 .accessibilityLabel("API settings")
                 .disabled(model.active)
             }
-            Text("Talk with OpenAI, Gemini, or Grok. Responses use an AI-generated voice.")
+            Text("Talk with OpenAI, Gemini, Grok, or ElevenLabs. Responses use an AI-generated voice.")
                 .foregroundStyle(secondaryText)
         }
     }
@@ -112,6 +112,7 @@ struct ContentView: View {
         case .openAI: URL(string: "https://platform.openai.com/api-keys")!
         case .gemini: URL(string: "https://aistudio.google.com/apikey")!
         case .grok: URL(string: "https://console.x.ai/")!
+        case .elevenLabs: URL(string: "https://elevenlabs.io/app/agents")!
         }
     }
 
@@ -130,7 +131,7 @@ struct ContentView: View {
                         Text(provider.name).tag(provider)
                     }
                 }
-                .pickerStyle(.segmented)
+                .pickerStyle(.menu)
                 if provider == .gemini {
                     TextField("Gemini Live model", text: settingBinding(provider, \.model))
                         .textFieldStyle(.roundedBorder)
@@ -154,8 +155,11 @@ struct ContentView: View {
             Text("Credentials stay in memory. Provider API usage charges apply.")
                 .font(.footnote)
                 .foregroundStyle(secondaryText)
-            Link("Open \(provider.name) API keys", destination: apiKeysURL(for: provider))
-                .disabled(model.active)
+            Link(destination: apiKeysURL(for: provider)) {
+                if provider == .elevenLabs { Text("Open ElevenLabs Agents") }
+                else { Text("Open \(provider.name) API keys") }
+            }
+            .disabled(model.active)
             if provider == .openAI {
                 DisclosureGroup("About ChatGPT sign-in") {
                     Text("ChatGPT sign-in is documented for the Responses API. This sample uses an API key or a short-lived credential for Realtime.")

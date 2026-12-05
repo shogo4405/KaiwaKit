@@ -26,7 +26,7 @@
     <string name="end">End conversation</string>
     <string name="transcript">Transcript</string>
     <string name="transcript_placeholder">Your conversation will appear here.</string>
-    <string name="intro_android">Use headphones to talk with OpenAI, Gemini, or Grok. Calls end when you leave this screen.</string>
+    <string name="intro_android">Use headphones to talk with OpenAI, Gemini, Grok, or ElevenLabs. Calls end when you leave this screen.</string>
     <string name="ready">Ready</string>
     <string name="connecting_to">Connecting to %1$s…</string>
     <string name="connected_to">Connected to %1$s</string>
@@ -44,4 +44,8 @@
     <string name="sign_in_about">About ChatGPT sign-in</string>
     <string name="sign_in_info">ChatGPT sign-in is documented for the Responses API. This sample uses an API key or a short-lived credential for Realtime.</string>
     <string name="muted_check_info">A connection check opens a brief session with the microphone muted.</string>
+    <string name="public_agent_id">Public agent ID</string>
+    <string name="signed_websocket_url">Signed WebSocket URL</string>
+    <string name="elevenlabs_credential_help">Use a public agent ID or a signed URL from your backend.</string>
+    <string name="open_elevenlabs_agents">Open ElevenLabs Agents</string>
 </resources>

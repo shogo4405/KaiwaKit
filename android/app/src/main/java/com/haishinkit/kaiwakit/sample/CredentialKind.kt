@@ -8,7 +8,9 @@ internal enum class CredentialKind {
     ;
 
     fun label(provider: ConversationProvider): Int =
-        if (this == API_KEY) {
+        if (provider == ConversationProvider.ELEVEN_LABS) {
+            if (this == API_KEY) R.string.public_agent_id else R.string.signed_websocket_url
+        } else if (this == API_KEY) {
             R.string.api_key
         } else if (provider == ConversationProvider.OPENAI) {
             R.string.realtime_secret

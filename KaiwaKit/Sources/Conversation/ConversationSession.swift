@@ -1,13 +1,14 @@
 import Foundation
 
 public enum ConversationProvider: String, CaseIterable, Sendable, Identifiable {
-    case openAI, gemini, grok
+    case openAI, gemini, grok, elevenLabs
     public var id: String { rawValue }
     public var name: String {
         switch self {
         case .openAI: "OpenAI"
         case .gemini: "Gemini"
         case .grok: "Grok"
+        case .elevenLabs: "ElevenLabs"
         }
     }
 }
