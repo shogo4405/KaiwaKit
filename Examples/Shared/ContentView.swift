@@ -6,11 +6,15 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
-    private let primary = Color(red: 0.0, green: 0.39, blue: 0.35)
-
-    private var accent: Color {
-        colorScheme == .dark ? Color(red: 0.38, green: 0.87, blue: 0.80) : primary
-    }
+    // Astryx semantic tokens: https://astryx.atmeta.com/docs/tokens
+    private var dark: Bool { colorScheme == .dark }
+    private var pageColor: Color { Color(white: Double(dark ? 0x1B : 0xF1) / 255) }
+    private var surface: Color { Color(white: Double(dark ? 0x26 : 0xFF) / 255) }
+    private var accent: Color { Color(white: Double(dark ? 0xF1 : 0x1B) / 255) }
+    private var onAccent: Color { dark ? Color(white: 17.0 / 255) : .white }
+    private var secondaryText: Color { Color(white: Double(dark ? 0x9E : 0x47) / 255) }
+    private var outline: Color { dark ? .white.opacity(0.10) : .black.opacity(0.06) }
+    private var panelShape: RoundedRectangle { RoundedRectangle(cornerRadius: 12) }
 
     var body: some View {
         Group {
@@ -27,7 +31,7 @@ struct ContentView: View {
             compactLayout
             #endif
         }
-        .background(accent.opacity(0.07).ignoresSafeArea())
+        .background(pageColor.ignoresSafeArea())
         .tint(accent)
         .onDisappear { model.close() }
         .onChange(of: scenePhase) { phase in
@@ -49,7 +53,8 @@ struct ContentView: View {
                     sessionPanel
                     ScrollView { transcript }
                         .frame(maxHeight: .infinity)
-                        .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                        .background(surface, in: panelShape)
+                        .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
                 }
             }
         }
@@ -64,7 +69,8 @@ struct ContentView: View {
                 connectionPanel
                 if !model.active { sessionPanel }
                 transcript
-                    .background(.background, in: RoundedRectangle(cornerRadius: 18))
+                    .background(surface, in: panelShape)
+                    .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
             }
             .frame(maxWidth: 560)
             .padding(20)
@@ -77,18 +83,18 @@ struct ContentView: View {
                     .padding(.horizontal, 20)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
-                    .background(.background)
+                    .background(pageColor)
             }
         }
     }
 
     private var header: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             Label("KaiwaKit", systemImage: "waveform")
                 .font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
             Text("Talk with OpenAI or Gemini. Responses use an AI-generated voice.")
-                .foregroundStyle(.secondary)
+                .foregroundStyle(secondaryText)
         }
     }
 
@@ -119,7 +125,7 @@ struct ContentView: View {
                 .autocorrectionDisabled()
             Text("Credentials stay in memory. Provider API usage charges apply.")
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(secondaryText)
             Link("Open \(model.provider.name) API keys", destination: model.apiKeysURL)
             if model.provider == .openAI {
                 DisclosureGroup("About ChatGPT sign-in") {
@@ -131,7 +137,8 @@ struct ContentView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background, in: RoundedRectangle(cornerRadius: 18))
+        .background(surface, in: panelShape)
+        .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
         .disabled(model.active)
     }
 
@@ -176,27 +183,30 @@ struct ContentView: View {
             } else {
                 Button { model.connect() } label: {
                     Text("Start conversation")
-                        .frame(maxWidth: .infinity, minHeight: 32)
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(onAccent)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(accent, in: RoundedRectangle(cornerRadius: 8))
+                        .opacity(model.canConnect ? 1 : 0.45)
                 }
+                .buttonStyle(.plain)
                 .disabled(!model.canConnect)
-                .buttonStyle(.borderedProminent)
-                .tint(primary)
-                .controlSize(.large)
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background, in: RoundedRectangle(cornerRadius: 18))
+        .background(surface, in: panelShape)
+        .overlay { panelShape.strokeBorder(outline).allowsHitTesting(false) }
     }
 
     private var transcript: some View {
-        VStack(alignment: .leading, spacing: 10) {
+        VStack(alignment: .leading, spacing: 8) {
             Text("Transcript")
                 .font(.title2.bold())
                 .accessibilityAddTraits(.isHeader)
             if model.lines.isEmpty {
                 Text("Your conversation will appear here.")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(secondaryText)
             } else {
                 Text(model.lines)
                     .textSelection(.enabled)

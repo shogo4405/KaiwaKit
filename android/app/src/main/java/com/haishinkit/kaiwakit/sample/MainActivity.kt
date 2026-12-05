@@ -10,6 +10,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,7 +72,7 @@ class MainActivity : ComponentActivity() {
         conversation = ConversationController(applicationContext)
         setContent {
             MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors) {
-                Surface(Modifier.fillMaxSize()) {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                     SampleScreen()
                 }
             }
@@ -251,6 +252,7 @@ class MainActivity : ComponentActivity() {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                            shape = RoundedCornerShape(8.dp),
                             enabled =
                                 conversation.active ||
                                     (
@@ -272,6 +274,7 @@ class MainActivity : ComponentActivity() {
                             OutlinedButton(
                                 onClick = conversation::toggleMute,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                                shape = RoundedCornerShape(8.dp),
                             ) {
                                 Text(if (conversation.muted) "Unmute microphone" else "Mute microphone")
                             }
@@ -303,24 +306,35 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+// Astryx semantic tokens: https://astryx.atmeta.com/docs/tokens
 private val LightColors =
     lightColorScheme(
-        primary = Color(0xFF006359),
+        primary = Color(0xFF1B1B1B),
         onPrimary = Color.White,
-        surface = Color(0xFFEFF6F4),
+        background = Color(0xFFF1F1F1),
+        onBackground = Color.Black,
+        surface = Color.White,
         surfaceContainer = Color.White,
-        onSurface = Color(0xFF172421),
-        onSurfaceVariant = Color(0xFF41534F),
+        onSurface = Color.Black,
+        onSurfaceVariant = Color(0xFF474747),
+        outline = Color(0xFF6A6A6A),
+        outlineVariant = Color(0x0F000000),
+        error = Color(0xFF76000C),
     )
 
 private val DarkColors =
     darkColorScheme(
-        primary = Color(0xFF61DECC),
-        onPrimary = Color(0xFF003731),
-        surface = Color(0xFF101B19),
-        surfaceContainer = Color(0xFF1B2926),
-        onSurface = Color(0xFFE0EBE7),
-        onSurfaceVariant = Color(0xFFB7CBC5),
+        primary = Color(0xFFF1F1F1),
+        onPrimary = Color(0xFF111111),
+        background = Color(0xFF1B1B1B),
+        onBackground = Color.White,
+        surface = Color(0xFF262626),
+        surfaceContainer = Color(0xFF262626),
+        onSurface = Color.White,
+        onSurfaceVariant = Color(0xFF9E9E9E),
+        outline = Color(0xFF9E9E9E),
+        outlineVariant = Color(0x1AFFFFFF),
+        error = Color(0xFFFFC4BE),
     )
 
 @Suppress("ktlint:standard:function-naming")
@@ -331,7 +345,8 @@ private fun SamplePanel(
 ) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
