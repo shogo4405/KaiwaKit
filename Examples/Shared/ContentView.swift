@@ -90,9 +90,16 @@ struct ContentView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Label("KaiwaKit", systemImage: "waveform")
-                .font(.largeTitle.bold())
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: 12) {
+                Image("KaiwaMark")
+                    .resizable()
+                    .frame(width: 40, height: 40)
+                    .clipShape(RoundedRectangle(cornerRadius: 10))
+                    .accessibilityHidden(true)
+                Text("KaiwaKit")
+                    .font(.largeTitle.bold())
+                    .accessibilityAddTraits(.isHeader)
+            }
             Text("Talk with OpenAI or Gemini. Responses use an AI-generated voice.")
                 .foregroundStyle(secondaryText)
         }
