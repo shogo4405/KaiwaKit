@@ -46,8 +46,8 @@ the Android SDK but does not build the sample or require a local HaishinKit chec
 
 ## 🖼️ Screenshot
 
-`images/macos-conversation-ja-dark.png` shows the macOS sample’s conversation screen in
-Japanese and dark mode before connecting to a provider.
+`images/macos-conversation-en.png` shows the macOS sample’s conversation screen in
+English and dark mode before connecting to a provider.
 
 ## ✅ Verification
 

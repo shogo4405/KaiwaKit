@@ -69,7 +69,7 @@ Download the Apple Silicon app from [GitHub Releases](https://github.com/shogo44
 
 Open API settings from the gear icon to configure OpenAI or Gemini. Check the connection when using an API key, then select a service on the conversation screen. Short-lived credentials are checked when the call starts. The sample follows the system language (Japanese or English).
 
-![KaiwaKit macOS conversation screen in Japanese dark mode](docs/images/macos-conversation-ja-dark.png)
+![KaiwaKit macOS conversation screen in dark mode](docs/images/macos-conversation-en.png)
 
 *The macOS sample’s conversation screen. The gear icon opens API settings.*
 

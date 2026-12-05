@@ -66,7 +66,7 @@ Apple Silicon 版のアプリは [GitHub Releases](https://github.com/shogo4405/
 
 歯車アイコンから API 設定を開き、OpenAI または Gemini を設定します。API キーは設定画面で接続を確認し、会話画面でサービスを選びます。短期認証情報は通話開始時に確認します。表示はシステム言語に合わせて日本語または英語に切り替わります。
 
-![日本語のダークモードで表示した KaiwaKit macOS の会話画面](docs/images/macos-conversation-ja-dark.png)
+![日本語のダークモードで表示した KaiwaKit macOS の会話画面](docs/images/macos-conversation-ja.png)
 
 *macOS サンプルの会話画面。右上の歯車アイコンから API 設定を開けます。*
 
